@@ -301,3 +301,6 @@ class MonthlySummaryTests(TestCase):
         self.assertEqual([m.to for m in mail.outbox], [['fin@sum.test'], ['fin@sum.test']])
         with self.assertRaises(CommandError):
             self.run_command('--month', f'{TODAY:%Y-%m}')
+        self.run_command('--email', 'root@sum.test')
+        self.assertEqual(mail.outbox[-1].to, ['root@sum.test'])
+        self.assertIn('COUNCIL OVERVIEW', mail.outbox[-1].body)

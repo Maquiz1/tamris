@@ -34,9 +34,11 @@ class Command(BaseCommand):
 
         people = monthly.recipients()
         if options['email']:
-            people = people.filter(email__iexact=options['email'])
+            # A test can go to any active account, superusers included (they get the Admin summary)
+            from users.models import CustomUser
+            people = CustomUser.objects.filter(email__iexact=options['email'], is_active=True)
             if not people.exists():
-                raise CommandError(f"No active, confirmed account with a role for {options['email']}.")
+                raise CommandError(f"No active account for {options['email']}.")
         else:
             already = MonthlySummarySent.objects.filter(month=start).values_list('user_id', flat=True)
             people = people.exclude(pk__in=list(already))
