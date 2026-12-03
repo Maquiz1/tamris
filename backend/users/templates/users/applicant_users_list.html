@@ -57,10 +57,31 @@
         </div>
     </div>
 
+    {% if user.is_admin and counters.deletable %}
+    <div class="panel mb-3">
+        <form method="post" action="{% url 'users:purge_signups' %}" class="p-3 d-flex flex-column flex-lg-row gap-3 align-items-lg-center justify-content-between"
+              onsubmit="return confirm('Delete every never-confirmed sign-up older than ' + this.days.value + ' days? They have no profile, application or role. This cannot be undone.');">
+            {% csrf_token %}
+            <div class="d-flex gap-2 align-items-start">
+                <span class="kpi-chip tone-red flex-shrink-0"><i class="ri-delete-bin-line"></i></span>
+                <div class="small"><strong class="d-block text-dark">Remove automated sign-ups</strong>
+                {{ counters.deletable }} account{{ counters.deletable|pluralize }} never confirmed {{ counters.deletable|pluralize:"its,their" }} email and {{ counters.deletable|pluralize:"has,have" }} no profile, application or role ({{ counters.deletable_7d }} older than 7 days). Real applicants can always register again.</div>
+            </div>
+            <div class="d-flex gap-2 align-items-center flex-shrink-0">
+                <label class="small text-muted text-nowrap" for="purge-days">Older than</label>
+                <select name="days" id="purge-days" class="form-select form-select-sm" style="width:auto">
+                    <option value="1">1 day</option><option value="3">3 days</option><option value="7" selected>7 days</option><option value="30">30 days</option>
+                </select>
+                <button class="btn btn-sm btn-danger text-nowrap"><i class="ri-delete-bin-line me-1"></i>Delete them</button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
     {% if counters.unverified and counters.unverified_last_7d > 10 %}
     <div class="alert alert-warning d-flex gap-2 align-items-start">
         <i class="ri-robot-2-line fs-5"></i>
-        <div class="small"><strong>Many sign-ups never confirmed their email.</strong> Accounts that never enter the code, have no profile and use unfamiliar addresses are usually automated sign-ups, not applicants. They cannot do anything in TAMRIS. Registration now blocks most of them; existing ones can be removed safely with the clean-up command (see the deployment notes).</div>
+        <div class="small"><strong>Many sign-ups never confirmed their email.</strong> Accounts that never enter the code, have no profile and use unfamiliar addresses are usually automated sign-ups, not applicants. They cannot do anything in TAMRIS. Registration now blocks most of them; existing ones can be removed safely with the Delete buttons.</div>
     </div>
     {% endif %}
 
@@ -144,6 +165,12 @@
                                 <form method="post" action="{% url 'users:verify_applicant_email' applicant.pk %}" onsubmit="return confirm('Mark {{ applicant.email|escapejs }} as verified? Do this only after confirming the email address with the person directly.');">
                                     {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
                                     <button class="row-btn success" title="Verify manually"><i class="ri-shield-check-line"></i><span class="d-none d-xl-inline">Verify manually</span></button>
+                                </form>
+                                {% endif %}
+                                {% if applicant.pk in deletable_ids %}
+                                <form method="post" action="{% url 'users:delete_signup' applicant.pk %}" onsubmit="return confirm('Delete {{ applicant.email|escapejs }}? Do this only for accounts that are not real applicants. It cannot be undone.');">
+                                    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button class="row-btn danger" title="Delete this sign-up"><i class="ri-delete-bin-line"></i><span class="d-none d-xl-inline">Delete</span></button>
                                 </form>
                                 {% endif %}
                             {% elif applicant.is_onboarding_complete %}

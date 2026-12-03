@@ -1,0 +1,21 @@
+{% comment %}Notification choices for one person. Needs: person (the user), pref (their NotificationPreference), can_edit.{% endcomment %}
+<div class="panel">
+    <div class="panel-head"><h2><i class="ri-notification-3-line me-1 text-muted"></i>Notifications</h2>{% if pref.updated_by and pref.updated_by != person %}<span class="hint">Last changed by {{ pref.updated_by.greeting_name }}</span>{% endif %}</div>
+    <form method="post" action="{% url 'notifications:preferences' person.pk %}" class="p-3 p-md-4">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" role="switch" id="pref_email_{{ person.pk }}" name="email_enabled" {% if pref.email_enabled %}checked{% endif %} {% if not can_edit %}disabled{% endif %}>
+            <label class="form-check-label" for="pref_email_{{ person.pk }}">Emails about {% if person.is_staff_member %}work waiting{% else %}applications{% endif %}</label>
+        </div>
+        <div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" role="switch" id="pref_sum_{{ person.pk }}" name="summaries_enabled" {% if pref.summaries_enabled %}checked{% endif %} {% if not can_edit %}disabled{% endif %}>
+            <label class="form-check-label" for="pref_sum_{{ person.pk }}">Reminders and monthly summaries by email</label>
+        </div>
+        <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" role="switch" id="pref_sms_{{ person.pk }}" name="sms_enabled" {% if pref.sms_enabled %}checked{% endif %} {% if not can_edit %}disabled{% endif %}>
+            <label class="form-check-label" for="pref_sms_{{ person.pk }}">SMS messages{% if phone %} to {{ phone }}{% else %} <span class="text-muted">(no mobile number on file)</span>{% endif %}</label>
+        </div>
+        <div class="small text-muted mb-3">Sign-in codes, password resets and account details are always sent.</div>
+        {% if can_edit %}<button type="submit" class="btn btn-outline-primary btn-sm px-3">Save choices</button>{% endif %}
+    </form>
+</div>

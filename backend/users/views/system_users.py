@@ -157,7 +157,15 @@ def applicant_users_list_view(request):
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
     
+    deletable_ids = set()
+    if request.user.is_admin:
+        from users.cleanup import deletable_signups
+        deletable_ids = set(deletable_signups().filter(pk__in=[u.pk for u in page_obj]).values_list('pk', flat=True))
+        counters['deletable'] = deletable_signups().count()
+        counters['deletable_7d'] = deletable_signups(7).count()
+
     return render(request, 'users/applicant_users_list.html', {
+        'deletable_ids': deletable_ids,
         'applicants': page_obj,
         'query': query,
         'status_filter': status_filter,
@@ -206,6 +214,45 @@ def verify_applicant_email_view(request, pk):
     applicant.save(update_fields=['is_email_verified', 'review_remarks'])
     messages.success(request, f'{applicant.email} is now verified and can log in to continue their registration.')
     return _back_to_list(request)
+
+@login_required
+def delete_signup_view(request, pk):
+    """An administrator deletes one sign-up that never confirmed its email and has nothing attached."""
+    if request.method != 'POST' or not request.user.is_admin:
+        return redirect('users:applicant_users_list')
+    from users.cleanup import deletable_signups, delete_signups
+    signup = deletable_signups().filter(pk=pk).first()
+    if signup is None:
+        messages.error(request, 'This account cannot be deleted here: it has confirmed its email or has a profile, an application or a role.')
+        return _back_to_list(request)
+    email = signup.email
+    delete_signups([signup])
+    import logging
+    logging.getLogger('tamris.cleanup').info('Sign-up %s deleted by %s', email, request.user.email)
+    messages.success(request, f'{email} was deleted.')
+    return _back_to_list(request)
+
+
+@login_required
+def purge_signups_view(request):
+    """An administrator deletes every never-confirmed sign-up older than the chosen number of days."""
+    if request.method != 'POST' or not request.user.is_admin:
+        return redirect('users:applicant_users_list')
+    from django.urls import reverse
+    from users.cleanup import deletable_signups, delete_signups
+    try:
+        days = max(0, int(request.POST.get('days', 7)))
+    except ValueError:
+        days = 7
+    deleted = delete_signups(deletable_signups(days))
+    import logging
+    logging.getLogger('tamris.cleanup').info('%s never-confirmed sign-ups older than %s days deleted by %s', deleted, days, request.user.email)
+    if deleted:
+        messages.success(request, f'{deleted} never-confirmed sign-up{"s" if deleted != 1 else ""} older than {days} day{"s" if days != 1 else ""} deleted.')
+    else:
+        messages.info(request, f'No never-confirmed sign-ups older than {days} days to delete.')
+    return redirect(f"{reverse('users:applicant_users_list')}?status=unverified")
+
 
 @login_required
 def resend_staff_activation_view(request, pk):

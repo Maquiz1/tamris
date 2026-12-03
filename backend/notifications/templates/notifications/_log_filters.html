@@ -1,0 +1,18 @@
+<div class="panel-head">
+    <nav class="status-tabs" aria-label="Status">
+        <a href="?{% if kind %}kind={{ kind }}&{% endif %}{% if query %}q={{ query|urlencode }}{% endif %}" class="{% if not status %}active{% endif %}">All</a>
+        {% for key, label in status_choices %}{% if key != 'sending' %}
+        <a href="?status={{ key }}{% if kind %}&kind={{ kind }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}" class="{% if status == key %}active{% endif %}">{% if key == 'skipped' %}Not sent{% else %}{{ label }}{% endif %}</a>
+        {% endif %}{% endfor %}
+    </nav>
+    <form method="get" class="d-flex flex-wrap gap-2">
+        {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+        <select name="kind" class="form-select" style="max-width:240px" aria-label="Message type" onchange="this.form.submit()">
+            <option value="">All message types</option>
+            {% for key, label in kind_choices %}<option value="{{ key }}" {% if kind == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <input type="text" name="q" value="{{ query }}" class="form-control" style="max-width:240px" placeholder="{{ search_placeholder }}" aria-label="Search">
+        <button class="btn btn-primary" type="submit">Search</button>
+        {% if status or kind or query %}<a href="?" class="btn btn-outline-secondary">Clear</a>{% endif %}
+    </form>
+</div>

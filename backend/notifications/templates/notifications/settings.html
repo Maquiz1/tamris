@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Notifications - TAMRIS{% endblock %}
+{% block content %}
+<div class="app-body">
+    <div class="ent-hero">
+        <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 align-items-lg-end">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-3"><span class="hero-chip"><i class="ri-notification-3-line"></i>Administration</span></div>
+                <h1>Notifications</h1>
+                <div class="hero-sub mt-1">Choose which emails and SMS TAMRIS sends. Switching a message off here stops it for everyone; each person can also switch off their own reminders and SMS.</div>
+            </div>
+            <div class="page-tools">
+                <a href="{% url 'notifications:email_log' %}" class="btn btn-hero btn-hero-ghost"><i class="ri-mail-line me-1"></i>Email log</a>
+                <a href="{% url 'notifications:sms_log' %}" class="btn btn-hero btn-hero-ghost"><i class="ri-message-2-line me-1"></i>SMS log</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-xl-8">
+            <form method="post" class="panel">
+                {% csrf_token %}<input type="hidden" name="action" value="save">
+                <div class="panel-head"><h2>Messages</h2><span class="hint">Locked rows are needed to use TAMRIS and are always sent.</span></div>
+                <div class="table-responsive">
+                    <table class="ent-table">
+                        <thead><tr><th>Message</th><th>Goes to</th><th class="text-center">Email</th><th class="text-center">SMS</th></tr></thead>
+                        <tbody>
+                        {% for group in groups %}
+                            <tr><td colspan="4" class="bg-light"><span class="section-title m-0">{{ group.title }}</span></td></tr>
+                            {% for row in group.rows %}
+                            <tr>
+                                <td><strong class="fw-semibold">{{ row.kind.label }}</strong>{% if row.kind.summary %}<span class="sub d-block">Reminder / summary</span>{% endif %}</td>
+                                <td><span class="pill {% if row.kind.audience == 'staff' %}tone-violet{% elif row.kind.audience == 'applicants' %}tone-sky{% else %}tone-slate{% endif %}">{% if row.kind.audience == 'staff' %}Council staff{% elif row.kind.audience == 'applicants' %}Applicants{% else %}Applicants and staff{% endif %}</span></td>
+                                <td class="text-center">
+                                    {% if row.kind.essential %}{% if row.kind.key != 'phone_otp' %}<i class="ri-lock-line text-muted" title="Always sent"></i>{% else %}<span class="sub">–</span>{% endif %}
+                                    {% else %}<div class="form-check form-switch d-inline-block m-0"><input class="form-check-input" type="checkbox" role="switch" name="email_{{ row.kind.key }}" {% if row.switch.email_enabled %}checked{% endif %} aria-label="Email: {{ row.kind.label }}"></div>{% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if not row.kind.sms %}<span class="sub">–</span>
+                                    {% elif row.kind.essential %}<i class="ri-lock-line text-muted" title="Always sent"></i>
+                                    {% else %}<div class="form-check form-switch d-inline-block m-0"><input class="form-check-input" type="checkbox" role="switch" name="sms_{{ row.kind.key }}" {% if row.switch.sms_enabled %}checked{% endif %} aria-label="SMS: {{ row.kind.label }}"></div>{% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-3 p-md-4 border-top">
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" role="switch" id="sms_verified_only" name="sms_verified_only" {% if config.sms_verified_only %}checked{% endif %}>
+                        <label class="form-check-label" for="sms_verified_only">Send SMS only to phone numbers the person has confirmed with a code</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary px-4"><i class="ri-save-line me-1"></i>Save</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-xl-4">
+            <div class="panel mb-3">
+                <div class="panel-head"><h2>SMS provider</h2>{% if sms_backend == 'console' %}<span class="pill tone-amber">Not connected</span>{% else %}<span class="pill tone-green">Connected</span>{% endif %}</div>
+                <div class="p-3 small">
+                    <div class="d-flex justify-content-between py-1"><span class="text-muted">Provider</span><strong>{{ sms_provider }}</strong></div>
+                    <div class="d-flex justify-content-between py-1"><span class="text-muted">Sender name</span><strong>{{ sms_sender|default:"–" }}</strong></div>
+                    <div class="d-flex justify-content-between py-1"><span class="text-muted">Test mode</span><strong>{% if sms_test_mode %}On (nothing delivered){% else %}Off{% endif %}</strong></div>
+                    {% if sms_backend == 'console' %}<p class="text-muted mt-2 mb-0">SMS are only recorded in the SMS log. To deliver them, set <code>SMS_BACKEND</code> and the provider's details in the server's <code>.env</code>, then redeploy.</p>{% endif %}
+                </div>
+                <form method="post" class="p-3 border-top d-flex gap-2">
+                    {% csrf_token %}<input type="hidden" name="action" value="test_sms">
+                    <input type="tel" name="phone" class="form-control" placeholder="07XX XXX XXX" required aria-label="Phone number for a test SMS">
+                    <button class="btn btn-outline-primary text-nowrap" type="submit">Test SMS</button>
+                </form>
+            </div>
+            <div class="panel">
+                <div class="panel-head"><h2>Email</h2></div>
+                <form method="post" class="p-3 d-flex gap-2">
+                    {% csrf_token %}<input type="hidden" name="action" value="test_email">
+                    <input type="email" name="email" class="form-control" value="{{ user.email }}" aria-label="Address for a test email">
+                    <button class="btn btn-outline-primary text-nowrap" type="submit">Test email</button>
+                </form>
+                <p class="small text-muted px-3 pb-3 mb-0">A test always goes out, whatever the switches say. The result appears in the Email log.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

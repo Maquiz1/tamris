@@ -249,7 +249,7 @@ def confirm_claim(claim, staff_user, note=''):
         'TAMRIS - Your earlier records are now linked',
         'Hello,\n\nThe Council has confirmed your request. The medicines recorded before TAMRIS are now in your account.\n\n'
         'Thank you,\nTAMRIS System',
-        [claim.new_user.email],
+        [claim.new_user.email], kind='claim_decision',
     )
 
 
@@ -267,5 +267,5 @@ def reject_claim(claim, staff_user, note):
     emails.send_tamris_email(
         'TAMRIS - Request to link earlier records',
         f'Hello,\n\nThe Council could not confirm your request to link earlier records.\nReason: {note}\n\nThank you,\nTAMRIS System',
-        [claim.new_user.email],
+        [claim.new_user.email], kind='claim_decision',
     )

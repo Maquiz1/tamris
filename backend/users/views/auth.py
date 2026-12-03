@@ -190,8 +190,12 @@ def send_phone_otp_view(request):
             user.save()
         otp_code = pyotp.TOTP(user.phone_otp_secret).now()
         if settings.DEBUG:  # never write one-time codes to production logs
-            print(f'DEBUG: Mock SMS sent to {user.phone_number} with OTP {otp_code}')
-        return JsonResponse({'success': True, 'message': f'OTP sent to {user.phone_number}'})
+            print(f'DEBUG: SMS code for {user.phone_number}: {otp_code}')
+        from notifications.service import send_sms
+        entry = send_sms('phone_otp', f'TAMRIS: Your phone confirmation code is {otp_code}. Do not share it.', user=user, phone=user.phone_number)
+        if entry is None or entry.status == 'failed':
+            return JsonResponse({'success': False, 'error': 'We could not send the SMS right now. Please check the number and try again later.'})
+        return JsonResponse({'success': True, 'message': f'Code sent to {user.phone_number}'})
     return JsonResponse({'success': False, 'error': 'Invalid request method.'})
 
 @login_required

@@ -100,7 +100,7 @@ class UnverifiedApplicantTests(TestCase):
     def test_failed_email_is_reported_not_hidden(self):
         from unittest import mock
         self.client.force_login(self.admin)
-        with mock.patch('users.emails.send_mail', side_effect=OSError('SMTP login refused')):
+        with mock.patch('django.core.mail.message.EmailMessage.send', side_effect=OSError('SMTP login refused')):
             response = self.client.post(reverse('users:resend_applicant_otp', args=[self.stuck.pk]), follow=True)
         self.assertContains(response, 'SMTP login refused')
 
@@ -378,3 +378,53 @@ class SidebarMenuTests(TestCase):
         page = self.client.get(reverse('users:dashboard'))
         self.assertNotContains(page, 'Coming Soon')
         self.assertContains(page, 'class="menu-header"')
+
+
+class DeleteSignupsTests(TestCase):
+    """Admins can delete sign-ups that never confirmed their email and have nothing attached; nothing else."""
+
+    @classmethod
+    def setUpTestData(cls):
+        import datetime
+        from django.utils import timezone
+        role = lambda n: Role.objects.get_or_create(name=n)[0]
+        cls.admin = CustomUser.objects.create_user(email='admin@del.test', password='x', role=role('Admin'), is_email_verified=True)
+        cls.evaluator = CustomUser.objects.create_user(email='eval@del.test', password='x', role=role('Evaluator'), is_email_verified=True)
+        old = timezone.now() - datetime.timedelta(days=10)
+        cls.bot_old = CustomUser.objects.create_user(email='bot-old@del.test', password='x')
+        cls.bot_new = CustomUser.objects.create_user(email='bot-new@del.test', password='x')
+        CustomUser.objects.filter(pk=cls.bot_old.pk).update(date_joined=old)
+        cls.real = CustomUser.objects.create_user(email='real@del.test', password='x', role=role('Individual Applicant'))  # chose a type
+        CustomUser.objects.filter(pk=cls.real.pk).update(date_joined=old)
+        cls.confirmed = CustomUser.objects.create_user(email='ok@del.test', password='x', is_email_verified=True)
+
+    def exists(self, user):
+        return CustomUser.all_objects.filter(pk=user.pk).exists()
+
+    def test_admin_deletes_one_signup_completely(self):
+        self.client.force_login(self.admin)
+        page = self.client.get(reverse('users:applicant_users_list'), {'status': 'unverified'})
+        self.assertContains(page, reverse('users:delete_signup', args=[self.bot_new.pk]))
+        self.assertNotContains(page, reverse('users:delete_signup', args=[self.real.pk]))
+        self.client.post(reverse('users:delete_signup', args=[self.bot_new.pk]))
+        self.assertFalse(self.exists(self.bot_new))
+
+    def test_accounts_with_anything_attached_are_refused(self):
+        self.client.force_login(self.admin)
+        for user in (self.real, self.confirmed, self.evaluator):
+            self.client.post(reverse('users:delete_signup', args=[user.pk]))
+            self.assertTrue(self.exists(user), user.email)
+
+    def test_bulk_delete_respects_age_and_rules(self):
+        self.client.force_login(self.admin)
+        self.client.post(reverse('users:purge_signups'), {'days': 7})
+        self.assertFalse(self.exists(self.bot_old))
+        self.assertTrue(self.exists(self.bot_new))
+        self.assertTrue(self.exists(self.real))
+
+    def test_only_admins(self):
+        self.client.force_login(self.evaluator)
+        self.client.post(reverse('users:delete_signup', args=[self.bot_new.pk]))
+        self.client.post(reverse('users:purge_signups'), {'days': 0})
+        self.assertTrue(self.exists(self.bot_new) and self.exists(self.bot_old))
+        self.assertNotContains(self.client.get(reverse('users:applicant_users_list')), 'Remove automated sign-ups')

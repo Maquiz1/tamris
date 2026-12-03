@@ -119,6 +119,11 @@ def staff_menu(user, c):
             'Administration',
             admin and _item('Staff accounts', 'ri-team-line', _url('users:system_users_list')),
             admin and _item('System settings', 'ri-settings-3-line', _url('medicines:system_settings')),
+            admin and _item('Notifications', 'ri-notification-3-line', children=[
+                _child('Settings', _url('notifications:settings')),
+                _child('Email log', _url('notifications:email_log')),
+                _child('SMS log', _url('notifications:sms_log')),
+            ]),
             user.is_superuser and _item('Django admin', 'ri-shield-user-line', _url('admin:index')),
         ),
 

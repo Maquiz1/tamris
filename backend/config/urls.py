@@ -35,6 +35,7 @@ urlpatterns = [
     path('medicines/', include('medicines.urls')),
     path('reports/', include('reports.urls')),
     path('resources/', include('resources.urls')),
+    path('notifications/', include('notifications.urls')),
 ]
 
 if settings.DEBUG:

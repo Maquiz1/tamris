@@ -11,6 +11,7 @@ from .views import (
     system_user_update_view, system_user_detail_view, applicant_users_list_view,
     send_phone_otp_view, verify_phone_otp_view, resend_email_otp_view,
     resend_staff_activation_view, resend_applicant_otp_view, verify_applicant_email_view,
+    delete_signup_view, purge_signups_view,
     account_settings_view,
 )
 
@@ -63,6 +64,8 @@ urlpatterns = [
     path('applicants/', applicant_users_list_view, name='applicant_users_list'),
     path('applicants/<int:pk>/resend-code/', resend_applicant_otp_view, name='resend_applicant_otp'),
     path('applicants/<int:pk>/verify-email/', verify_applicant_email_view, name='verify_applicant_email'),
+    path('applicants/<int:pk>/delete/', delete_signup_view, name='delete_signup'),
+    path('applicants/delete-unconfirmed/', purge_signups_view, name='purge_signups'),
     path('system-users/', system_users_list_view, name='system_users_list'),
     path('system-users/create/', system_user_create_view, name='system_user_create'),
     path('system-users/<int:pk>/', system_user_detail_view, name='system_user_detail'),

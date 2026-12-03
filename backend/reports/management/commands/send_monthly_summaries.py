@@ -1,12 +1,11 @@
 import logging
 
-from django.conf import settings
-from django.core.mail import EmailMultiAlternatives
 from django.core.management.base import BaseCommand, CommandError
 from django.template.loader import render_to_string
 from django.utils import timezone
 
 from reports import monthly
+from notifications.service import email_allowed, send_email
 from reports.models import MonthlySummarySent
 
 log = logging.getLogger('tamris.monthly')
@@ -53,19 +52,20 @@ class Command(BaseCommand):
                 skipped += 1
                 continue
             if dry:
-                self.stdout.write(f"{user.email}: {', '.join(b['title'] for b in blocks)}")
+                off = '' if options['email'] or email_allowed('monthly_summary', user)[0] else ' (switched off: will not be sent)'
+                self.stdout.write(f"{user.email}: {', '.join(b['title'] for b in blocks)}{off}")
                 sent += 1
                 continue
+            test = bool(options['email'])
+            if not test and not email_allowed('monthly_summary', user)[0]:
+                send_email('monthly_summary', f'TAMRIS summary for {label}', '', [user.email])  # logs it as not sent, with the reason
+                skipped += 1
+                continue
             context = {'name': user.greeting_name, 'blocks': blocks, 'month_label': label, 'month_end': end, 'generated': generated}
-            message = EmailMultiAlternatives(
-                subject=f'TAMRIS summary for {label}',
-                body=render_to_string('reports/emails/monthly_summary.txt', context),
-                from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@tamris.go.tz'),
-                to=[user.email],
-            )
-            message.attach_alternative(render_to_string('reports/emails/monthly_summary.html', context), 'text/html')
             try:
-                message.send(fail_silently=False)
+                send_email('monthly_summary', f'TAMRIS summary for {label}',
+                           render_to_string('reports/emails/monthly_summary.txt', context), [user.email],
+                           html=render_to_string('reports/emails/monthly_summary.html', context), fail_silently=False, force=test)
             except Exception as exc:  # one bad address must not stop everyone else's summary
                 failed += 1
                 log.warning('Monthly summary for %s not sent: %s', user.email, exc)
@@ -75,5 +75,5 @@ class Command(BaseCommand):
 
         verb = 'would be sent' if dry else 'sent'
         self.stdout.write(self.style.SUCCESS(
-            f'{label}: {sent} {verb}, {skipped} with nothing to report' + (f', {failed} failed (see log)' if failed else '') +
+            f'{label}: {sent} {verb}, {skipped} with nothing to report or switched off' + (f', {failed} failed (see log)' if failed else '') +
             ('. Nothing was sent.' if dry else '.')))

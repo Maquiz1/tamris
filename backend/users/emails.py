@@ -1,4 +1,3 @@
-from django.core.mail import send_mail
 from django.conf import settings
 from django.db.models import Q
 from .models import CustomUser
@@ -12,20 +11,26 @@ def staff_emails(roles):
     ).distinct()
     return list(users.values_list('email', flat=True))
 
-def send_tamris_email(subject, message, recipient_list):
+def send_tamris_email(subject, message, recipient_list, kind=''):
     """
-    Wrapper for Django's send_mail function with standard TAMRIS sender.
+    Send a TAMRIS email: one per recipient, logged, and held back when this kind of message
+    is switched off (Administration -> Notifications) or the person switched it off.
+    `kind` is a key from notifications/kinds.py.
     """
     if not recipient_list:
         return
-        
-    send_mail(
-        subject=subject,
-        message=message,
-        from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@tamris.go.tz'),
-        recipient_list=recipient_list,
-        fail_silently=True,
-    )
+    from notifications.service import send_email
+    send_email(kind, subject, message, recipient_list)
+
+def send_tamris_sms(kind, user, text):
+    """Also tell the person by SMS, when SMS is on for this kind and for them. Never raises."""
+    try:
+        from notifications.service import send_sms
+        send_sms(kind, text, user=user)
+    except Exception:
+        import logging
+        logging.getLogger('tamris.notifications').exception('SMS %s could not be prepared', kind)
+
 
 def notify_staff_new_registration(applicant):
     """
@@ -44,7 +49,7 @@ def notify_staff_new_registration(applicant):
         f"Thank you,\nTAMRIS System"
     )
     
-    send_tamris_email(subject, message, recipients)
+    send_tamris_email(subject, message, recipients, kind='new_registration')
 
 def notify_applicant_registration_status(applicant, status, reason=None):
     """
@@ -68,7 +73,11 @@ def notify_applicant_registration_status(applicant, status, reason=None):
             f"Thank you,\nTAMRIS System"
         )
         
-    send_tamris_email(subject, message, [applicant.email])
+    send_tamris_email(subject, message, [applicant.email], kind='registration_status')
+    if status == 'VERIFIED':
+        send_tamris_sms('registration_status', applicant, 'TAMRIS: Your profile has been verified. You can now sign in and apply to list or register your medicines.')
+    else:
+        send_tamris_sms('registration_status', applicant, 'TAMRIS: Your profile needs corrections. Please sign in to see the reason and resubmit.')
 
 def notify_finance_pending_payment(payment, applicant):
     """
@@ -91,7 +100,7 @@ def notify_finance_pending_payment(payment, applicant):
         f"Thank you,\nTAMRIS System"
     )
     
-    send_tamris_email(subject, message, finance_emails)
+    send_tamris_email(subject, message, finance_emails, kind='payment_submitted')
 
 def notify_evaluator_payment_verified(application, payment_type):
     """
@@ -121,7 +130,7 @@ def notify_evaluator_payment_verified(application, payment_type):
         f"Thank you,\nTAMRIS System"
     )
     
-    send_tamris_email(subject, message, evaluator_emails)
+    send_tamris_email(subject, message, evaluator_emails, kind='payment_verified')
 
 def notify_applicant_application_status(application, subject, body_text):
     """
@@ -135,7 +144,9 @@ def notify_applicant_application_status(application, subject, body_text):
         f"Thank you,\nTAMRIS System"
     )
     
-    send_tamris_email(subject, message, [application.applicant.email])
+    send_tamris_email(subject, message, [application.applicant.email], kind='application_status')
+    send_tamris_sms('application_status', application.applicant,
+                    f"TAMRIS: Update on '{application.medicine_name[:40]}'. Please sign in to TAMRIS to see what has changed.")
 
 def notify_staff_account_created(user, temp_password, otp_code):
     """
@@ -158,7 +169,7 @@ def notify_staff_account_created(user, temp_password, otp_code):
         f"Thank you,\nTAMRIS System"
     )
     
-    send_tamris_email(subject, message, [user.email])
+    send_tamris_email(subject, message, [user.email], kind='account_created')
 
 def notify_inspection_scheduled(application, schedule):
     inspector_emails = [inspector.email for inspector in schedule.assigned_inspectors.all() if inspector.email]
@@ -202,9 +213,11 @@ def notify_inspection_scheduled(application, schedule):
     applicant_message += f"Thank you,\nTAMRIS System"
     
     if inspector_emails:
-        send_tamris_email(subject, inspector_message, inspector_emails)
+        send_tamris_email(subject, inspector_message, inspector_emails, kind='inspection_scheduled')
     if applicant_email:
-        send_tamris_email(subject, applicant_message, [applicant_email])
+        send_tamris_email(subject, applicant_message, [applicant_email], kind='inspection_scheduled')
+        send_tamris_sms('inspection_scheduled', application.applicant,
+                        f"TAMRIS: Inspection of '{application.medicine_name[:40]}' is set for {schedule.start_date_time:%d %b %Y %H:%M}. Details are in your email and in TAMRIS.")
 
 def notify_ready_for_inspection(application):
     schedule = application.inspections.order_by('-created_at').first()
@@ -224,7 +237,7 @@ def notify_ready_for_inspection(application):
     )
     
     if all_emails:
-        send_tamris_email(subject, message, list(all_emails))
+        send_tamris_email(subject, message, list(all_emails), kind='ready_for_inspection')
 
 
 def notify_registrars_ready_for_approval(application):
@@ -235,7 +248,7 @@ def notify_registrars_ready_for_approval(application):
         f"TAMRIS - Ready for Final Approval: {application.medicine_name}",
         f"Hello,\n\nThe final fee for '{application.medicine_name}' ({application.reference_number or '-'}) has been verified.\n"
         f"The application is waiting for your approval on behalf of the Committee.\n\nThank you,\nTAMRIS System",
-        recipients,
+        recipients, kind='ready_for_approval',
     )
 
 
@@ -248,7 +261,7 @@ def notify_registrars_number_clash(number, existing_application):
         f"Hello,\n\nA Data Clerk tried to enter a paper certificate numbered {number}, but the system has already issued that "
         f"number to '{existing_application.medicine_name}' ({existing_application.reference_number or '-'}).\n"
         f"Please check the paper register and decide which record keeps the number.\n\nThank you,\nTAMRIS System",
-        recipients,
+        recipients, kind='number_clash',
     )
 
 
@@ -260,7 +273,7 @@ def notify_evaluators_resubmitted(application):
         f"TAMRIS - Conditions Answered: {application.medicine_name}",
         f"Hello,\n\nThe applicant has corrected and resubmitted '{application.medicine_name}' ({application.reference_number or '-'}).\n"
         f"It is now at: {application.get_status_display()}.\n\nThank you,\nTAMRIS System",
-        recipients,
+        recipients, kind='resubmitted',
     )
 
 
@@ -274,7 +287,7 @@ def notify_evaluators_inspection_report(schedule):
         f"TAMRIS - Inspection Report Submitted: {app.medicine_name}",
         f"Hello,\n\nThe inspection report for '{app.medicine_name}' ({app.reference_number or '-'}) has been submitted: {result}.\n"
         f"The application is ready for scientific evaluation.\n\nThank you,\nTAMRIS System",
-        recipients,
+        recipients, kind='inspection_report',
     )
 
 
@@ -284,8 +297,10 @@ def notify_renewal_reminder(application, days_left):
         f"Hello,\n\nYour certificate {application.certificate_number} for '{application.medicine_name}' expires on "
         f"{application.certificate_expires_on:%d %B %Y}.\nPlease log in to TAMRIS and renew it by paying the renewal fee.\n\n"
         f"Thank you,\nTAMRIS System",
-        [application.applicant.email],
+        [application.applicant.email], kind='renewal_reminder',
     )
+    send_tamris_sms('renewal_reminder', application.applicant,
+                    f"TAMRIS: Certificate {application.certificate_number} ({application.medicine_name[:30]}) expires on {application.certificate_expires_on:%d %b %Y}. Renew it in TAMRIS.")
 
 
 def notify_certificate_expired(application):
@@ -294,15 +309,17 @@ def notify_certificate_expired(application):
         f"Hello,\n\nYour certificate {application.certificate_number} for '{application.medicine_name}' expired on "
         f"{application.certificate_expires_on:%d %B %Y}.\nYou can still renew it in TAMRIS by paying the renewal fee.\n\n"
         f"Thank you,\nTAMRIS System",
-        [application.applicant.email],
+        [application.applicant.email], kind='certificate_expired',
     )
+    send_tamris_sms('certificate_expired', application.applicant,
+                    f"TAMRIS: Certificate {application.certificate_number} ({application.medicine_name[:30]}) has expired. You can still renew it in TAMRIS.")
     recipients = staff_emails(['Evaluator'])
     if recipients:
         send_tamris_email(
             f"TAMRIS - Certificate expired: {application.certificate_number}",
             f"The certificate {application.certificate_number} for '{application.medicine_name}' expired on "
             f"{application.certificate_expires_on:%d %B %Y} and has not been renewed.",
-            recipients,
+            recipients, kind='certificate_expired',
         )
 
 
@@ -323,7 +340,7 @@ def send_legacy_invitation(user):
         f"Hello,\n\nThe Traditional and Alternative Health Practice Council has moved your records into the TAMRIS online portal.\n"
         f"Set your password with this link to see your medicines and certificates, renew them and make new applications:\n{link}\n\n"
         f"Your login email is {user.email}.\n\nThank you,\nTAMRIS System",
-        [user.email],
+        [user.email], kind='legacy_invitation',
     )
     user.legacy_invited_at = timezone.now()
     user.save(update_fields=['legacy_invited_at'])
@@ -338,7 +355,7 @@ def notify_registrars_legacy_entered(application, is_new):
         f"TAMRIS - Legacy certificate to verify: {application.certificate_number}",
         f"Hello,\n\nA Data Clerk has {action} the paper certificate {application.certificate_number} for '{application.medicine_name}'.\n"
         f"Please compare it with the scan and verify it, or return it for correction.\n\nThank you,\nTAMRIS System",
-        recipients,
+        recipients, kind='legacy_entered',
     )
 
 
@@ -350,7 +367,7 @@ def notify_clerk_legacy_returned(application):
         f"TAMRIS - Legacy record returned: {application.medicine_name}",
         f"Hello,\n\nThe Registrar returned the legacy record '{application.medicine_name}' ({application.certificate_number or '-'}) for correction.\n"
         f"Reason: {application.legacy_return_reason}\n\nThank you,\nTAMRIS System",
-        [clerk.email],
+        [clerk.email], kind='legacy_returned',
     )
 
 
@@ -362,7 +379,7 @@ def notify_staff_claim_requested(claim):
         "TAMRIS - Request to link earlier records",
         f"Hello,\n\n{claim.new_user.email} has asked to link the records entered from paper for {claim.legacy_user.display_name}.\n"
         f"Matched on: {claim.matched_on}.\nPlease confirm or reject the request in TAMRIS.\n\nThank you,\nTAMRIS System",
-        recipients,
+        recipients, kind='claim_requested',
     )
 
 
@@ -381,15 +398,12 @@ def send_otp_email(user):
     if settings.DEBUG:
         print(f'DEBUG: Current valid OTP for user {user.email} is {code}')
     try:
-        send_mail(
-            subject='TAMRIS - Your OTP Verification Code',
-            message=(
-                f'Welcome to TAMRIS! Your verification code is: {code}\n\n'
-                f'This code will expire in 5 minutes. If it has expired, use "Resend code" on the verification page.'
-            ),
-            from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@tamris.go.tz'),
-            recipient_list=[user.email],
-            fail_silently=False,
+        from notifications.service import send_email
+        send_email(
+            'otp', 'TAMRIS - Your OTP Verification Code',
+            f'Welcome to TAMRIS! Your verification code is: {code}\n\n'
+            f'This code will expire in 5 minutes. If it has expired, use "Resend code" on the verification page.',
+            [user.email], fail_silently=False,
         )
         return True, None
     except Exception as exc:  # SMTP refused, wrong password, network down...

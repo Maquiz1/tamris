@@ -87,6 +87,7 @@ INSTALLED_APPS = [
     'medicines.apps.MedicinesConfig',
     'reports.apps.ReportsConfig',
     'resources.apps.ResourcesConfig',
+    'notifications.apps.NotificationsConfig',
     'core.apps.CoreConfig',
 ]
 
@@ -243,7 +244,21 @@ LOGIN_REDIRECT_URL = 'users:dashboard'
 LOGOUT_REDIRECT_URL = 'users:frontend_login'
 
 # Email Settings
-EMAIL_BACKEND = env('EMAIL_BACKEND', default='django.core.mail.backends.console.EmailBackend')
+# Every email goes through the logging backend (Administration -> Email log), which hands it
+# to the real backend set in .env as EMAIL_BACKEND (SMTP on the server).
+EMAIL_DELIVERY_BACKEND = env('EMAIL_BACKEND', default='django.core.mail.backends.console.EmailBackend')
+EMAIL_BACKEND = 'notifications.backends.LoggingEmailBackend'
+
+# SMS (notifications/sms.py). console = recorded in the SMS log only, nothing is sent.
+SMS_BACKEND = env('SMS_BACKEND', default='console')
+SMS_TEST_MODE = env.bool('SMS_TEST_MODE', default=False)
+NEXTSMS_API_TOKEN = env('NEXTSMS_API_TOKEN', default='')
+NEXTSMS_USERNAME = env('NEXTSMS_USERNAME', default='')
+NEXTSMS_PASSWORD = env('NEXTSMS_PASSWORD', default='')
+NEXTSMS_SENDER_ID = env('NEXTSMS_SENDER_ID', default='')
+AT_USERNAME = env('AT_USERNAME', default='')
+AT_API_KEY = env('AT_API_KEY', default='')
+AT_SENDER_ID = env('AT_SENDER_ID', default='')
 EMAIL_HOST = env('EMAIL_HOST', default='smtp.sendgrid.net')
 EMAIL_PORT = env.int('EMAIL_PORT', default=587)
 EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS', default=True)

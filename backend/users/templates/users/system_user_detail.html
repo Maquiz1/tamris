@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load notification_tags %}
 
 {% block title %}View System User - TAMRIS{% endblock %}
 
@@ -59,6 +60,7 @@
                 </div>
             </div>
         </div>
+        <div class="mt-3">{% notification_preferences staff_user %}</div>
     </div>
 </div>
 {% endblock %}
