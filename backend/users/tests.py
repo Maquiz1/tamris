@@ -124,14 +124,46 @@ class RegistrationBotProtectionTests(TestCase):
         cache.clear()
 
     def form(self, email, seconds_ago=10, **extra):
+        import secrets
         import time
         from django.core import signing
+        from users import antibot
+        nonce = secrets.token_hex(12)
         data = {
             'email': email, 'password1': 'Dawa-Asili-2026!', 'password2': 'Dawa-Asili-2026!',
-            'form_token': signing.dumps({'t': time.time() - seconds_ago}, salt='tamris.register'),
+            'form_token': signing.dumps({'t': time.time() - seconds_ago, 'n': nonce}, salt='tamris.register'),
+            'captcha': antibot.captcha_answer(nonce).lower(),
         }
         data.update(extra)
         return data
+
+    def test_wrong_or_missing_captcha_is_blocked(self):
+        self.client.post(reverse('users:frontend_register'), self.form('wrong@example.com', captcha='AAAAA'))
+        data = self.form('nocaptcha@example.com'); data.pop('captcha')
+        self.client.post(reverse('users:frontend_register'), data)
+        self.assertFalse(CustomUser.objects.filter(email__in=['wrong@example.com', 'nocaptcha@example.com']).exists())
+
+    def test_wrong_captcha_shows_clear_message_and_new_picture(self):
+        response = self.client.post(reverse('users:frontend_register'), self.form('typo@example.com', captcha='AAAAA'), follow=True)
+        self.assertContains(response, 'did not match the picture')
+        self.assertContains(response, 'data:image/png;base64,')
+
+    def test_captcha_picture_cannot_be_reused(self):
+        first = self.form('first@example.com')
+        self.client.post(reverse('users:frontend_register'), first)
+        self.client.logout()
+        again = dict(first, email='second@example.com')
+        self.client.post(reverse('users:frontend_register'), again)
+        self.assertTrue(CustomUser.objects.filter(email='first@example.com').exists())
+        self.assertFalse(CustomUser.objects.filter(email='second@example.com').exists())
+
+    def test_old_token_without_captcha_is_blocked(self):
+        import time
+        from django.core import signing
+        data = self.form('old@example.com')
+        data['form_token'] = signing.dumps({'t': time.time() - 10}, salt='tamris.register')
+        self.client.post(reverse('users:frontend_register'), data)
+        self.assertFalse(CustomUser.objects.filter(email='old@example.com').exists())
 
     def test_real_person_can_register(self):
         response = self.client.post(reverse('users:frontend_register'), self.form('mganga@example.com'))
@@ -160,6 +192,9 @@ class RegistrationBotProtectionTests(TestCase):
         page = self.client.get(reverse('users:frontend_register'))
         self.assertContains(page, 'name="form_token"')
         self.assertContains(page, 'name="website"')
+        self.assertContains(page, 'name="captcha"')
+        self.assertContains(page, 'data:image/png;base64,')
+        self.assertNotContains(page, 'captcha_answer')
 
 
 class PurgeUnverifiedSignupsTests(TestCase):

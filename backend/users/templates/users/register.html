@@ -15,6 +15,16 @@
         <input type="text" name="{{ honeypot_field }}" id="id_{{ honeypot_field }}" tabindex="-1" autocomplete="off">
     </div>
     {{ form|crispy }}
+    <div class="mb-3">
+        <label for="id_{{ captcha_field }}" class="form-label">Type the letters in the picture<span class="asteriskField">*</span></label>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <img src="{{ captcha_image }}" width="190" height="64" alt="Security check: five letters and numbers" class="rounded border" style="background:#f4f7fa">
+            <a href="{% url 'users:frontend_register' %}" class="small link-brand"><i class="ri-refresh-line me-1"></i>Show a different picture</a>
+        </div>
+        <input type="text" name="{{ captcha_field }}" id="id_{{ captcha_field }}" class="form-control" required maxlength="10"
+               autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;letter-spacing:.2em">
+        <div class="form-text">Capital or small letters both work. This stops automated sign-ups.</div>
+    </div>
     <button type="submit" class="btn btn-brand w-100 mt-2">Create account <i class="ri-arrow-right-line ms-1"></i></button>
 </form>
 

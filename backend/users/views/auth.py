@@ -90,8 +90,10 @@ class FrontendRegisterView(CreateView):
     def get_context_data(self, **kwargs):
         from users import antibot
         context = super().get_context_data(**kwargs)
-        context['form_token'] = antibot.new_token()
+        context['form_token'] = token = antibot.new_token()
         context['honeypot_field'] = antibot.HONEYPOT_FIELD
+        context['captcha_field'] = antibot.CAPTCHA_FIELD
+        context['captcha_image'] = antibot.captcha_image(token)
         return context
 
     def post(self, request, *args, **kwargs):
@@ -100,7 +102,10 @@ class FrontendRegisterView(CreateView):
         if reason:
             antibot.log_blocked(request, reason)
             self.object = None
-            messages.error(request, 'We could not complete your registration. Please wait a few seconds and try again.')
+            if reason == antibot.CAPTCHA_WRONG:
+                messages.error(request, 'The letters you typed did not match the picture. Please try again with the new picture.')
+            else:
+                messages.error(request, 'We could not complete your registration. Please wait a few seconds and try again.')
             return self.render_to_response(self.get_context_data(form=self.get_form_class()(initial={'email': request.POST.get('email', '')})))
         return super().post(request, *args, **kwargs)
 
