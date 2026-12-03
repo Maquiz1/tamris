@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Account settings - TAMRIS{% endblock %}
+
+{% block content %}
+<div class="app-body">
+
+    <div class="ent-hero">
+        <div class="d-flex flex-wrap gap-2 mb-3"><span class="hero-chip"><i class="ri-settings-3-line"></i>Account</span></div>
+        <h1>Account settings</h1>
+        <div class="hero-sub mt-1">How TAMRIS greets you, and an optional username you can sign in with instead of your email.</div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="panel">
+                <div class="panel-head"><h2 class="panel-title mb-0">Your details</h2></div>
+                <form method="post" class="p-3 p-md-4" data-busy>
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+                    <div class="row g-3">
+                        <div class="col-sm-4">
+                            <label class="form-label" for="{{ form.name_prefix.id_for_label }}">Title <span class="text-muted small">(optional)</span></label>
+                            {{ form.name_prefix }}
+                            {% for e in form.name_prefix.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                        </div>
+                        {% if form.first_name %}
+                        <div class="col-sm-4">
+                            <label class="form-label" for="{{ form.first_name.id_for_label }}">First name</label>
+                            {{ form.first_name }}
+                            {% for e in form.first_name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                        </div>
+                        <div class="col-sm-4">
+                            <label class="form-label" for="{{ form.last_name.id_for_label }}">Last name</label>
+                            {{ form.last_name }}
+                            {% for e in form.last_name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="col-sm-8">
+                            <label class="form-label">Name</label>
+                            <div class="form-control bg-light">{{ user.person_name|default:"—" }}</div>
+                            <div class="form-text">Your name comes from your verified applicant profile.</div>
+                        </div>
+                        {% endif %}
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.username.id_for_label }}">Username <span class="text-muted small">(optional)</span></label>
+                            <div class="input-icon">
+                                <i class="ri-at-line"></i>
+                                {{ form.username }}
+                            </div>
+                            {% for e in form.username.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                            <div class="form-text">3 to 30 letters, numbers, dots or underscores, starting with a letter. Not case-sensitive.</div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary px-4">Save</button>
+                        <a href="{% url 'users:dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="panel p-3 p-md-4">
+                <div class="small text-muted text-uppercase fw-semibold mb-2">You will be greeted as</div>
+                <div class="person">
+                    <span class="avatar">{{ user.avatar_initial }}</span>
+                    <span><strong>{{ user.greeting_name }}</strong><span class="sub d-block">{{ user.email }}</span></span>
+                </div>
+                <hr>
+                <div class="small text-muted">
+                    <p class="mb-2"><i class="ri-login-circle-line me-1"></i>You can sign in with your <strong>email</strong>{% if user.username %} or your username <strong>{{ user.username }}</strong>{% endif %}.</p>
+                    <p class="mb-0"><i class="ri-shield-check-line me-1"></i>Your password stays the same whichever you use.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -87,11 +87,30 @@ class FrontendRegisterView(CreateView):
             return redirect('users:dashboard')
         return super().dispatch(request, *args, **kwargs)
 
+    def get_context_data(self, **kwargs):
+        from users import antibot
+        context = super().get_context_data(**kwargs)
+        context['form_token'] = antibot.new_token()
+        context['honeypot_field'] = antibot.HONEYPOT_FIELD
+        return context
+
+    def post(self, request, *args, **kwargs):
+        from users import antibot
+        reason = antibot.check(request)
+        if reason:
+            antibot.log_blocked(request, reason)
+            self.object = None
+            messages.error(request, 'We could not complete your registration. Please wait a few seconds and try again.')
+            return self.render_to_response(self.get_context_data(form=self.get_form_class()(initial={'email': request.POST.get('email', '')})))
+        return super().post(request, *args, **kwargs)
+
     def form_valid(self, form):
+        from users import antibot
+        antibot.record_signup(self.request)
         user = form.save(commit=False)
         user.otp_secret = pyotp.random_base32()
         user.save()
-        login(self.request, user)
+        login(self.request, user, backend='users.backends.EmailOrUsernameBackend')
         self.request.session['verify_email'] = user.email
         from users.emails import send_otp_email
         sent, _ = send_otp_email(user)

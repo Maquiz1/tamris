@@ -32,8 +32,24 @@ class Role(TimeStampedModel):
     def __str__(self):
         return self.name
 
+USERNAME_VALIDATOR = RegexValidator(
+    regex=r'^[A-Za-z][A-Za-z0-9._]{2,29}$',
+    message='Use 3 to 30 letters, numbers, dots or underscores, starting with a letter.',
+)
+
+
 class CustomUser(AbstractUser, TimeStampedModel):
-    username = None
+    NAME_PREFIXES = [
+        ('Dr.', 'Dr.'), ('Prof.', 'Prof.'), ('Mr.', 'Mr.'), ('Mrs.', 'Mrs.'),
+        ('Ms.', 'Ms.'), ('Hon.', 'Hon.'), ('Eng.', 'Eng.'), ('Pharm.', 'Pharm.'),
+    ]
+
+    # Optional sign-in name; email stays the main login. Stored in lower case.
+    username = models.CharField(
+        max_length=30, unique=True, null=True, blank=True, validators=[USERNAME_VALIDATOR],
+        help_text='Optional. Lets this person sign in with a short name instead of their email.',
+    )
+    name_prefix = models.CharField('title', max_length=10, choices=NAME_PREFIXES, blank=True, default='')
     email = models.EmailField(_('email address'), unique=True)
     phone_number = models.CharField(
         max_length=20, 
@@ -80,6 +96,7 @@ class CustomUser(AbstractUser, TimeStampedModel):
         if not self.otp_secret:
             import pyotp
             self.otp_secret = pyotp.random_base32()
+        self.username = (self.username or '').strip().lower() or None
         super().save(*args, **kwargs)
 
     @property
@@ -189,6 +206,37 @@ class CustomUser(AbstractUser, TimeStampedModel):
             return full_name
             
         return self.email
+
+    @property
+    def person_name(self):
+        """The person's full name, from their applicant profile or their account. Empty if unknown."""
+        profile = getattr(self, 'applicant_profile', None)
+        individual = getattr(profile, 'individual', None) if profile else None
+        if individual and individual.full_name.strip():
+            return individual.full_name.strip()
+        return self.get_full_name().strip()
+
+    @property
+    def greeting_name(self):
+        """Title and full name if known, else username, else company name, else email."""
+        name = self.person_name
+        if name:
+            return f'{self.name_prefix} {name}'.strip()
+        if self.username:
+            return self.username
+        profile = getattr(self, 'applicant_profile', None)
+        organization = getattr(profile, 'organization', None) if profile else None
+        if organization and organization.organization_name:
+            return organization.organization_name
+        return self.email
+
+    @property
+    def avatar_initial(self):
+        """First letter of the name (not the title) for avatars."""
+        name = self.greeting_name
+        if self.name_prefix and name.startswith(self.name_prefix):
+            name = name[len(self.name_prefix):].strip()
+        return (name[:1] or '?').upper()
 
     @property
     def contact_phone(self):

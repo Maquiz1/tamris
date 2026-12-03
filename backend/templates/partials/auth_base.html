@@ -1,0 +1,72 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Sign in - TAMRIS{% endblock %}</title>
+  <meta name="description" content="TAMRIS ni mfumo rasmi wa mtandao chini ya TAHPC kwa ajili ya usajili na uorodheshaji wa dawa asili Tanzania.">
+  <link rel="shortcut icon" href="{% static 'apollo/images/logo.svg' %}">
+  <link rel="stylesheet" href="{% static 'apollo/fonts/remix/remixicon.css' %}">
+  <link rel="stylesheet" href="{% static 'apollo/css/main.min.css' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="{% static 'apollo/css/tamris-enterprise.css' %}">
+</head>
+<body class="auth-body">
+<div class="container-fluid">
+  <div class="row auth-shell">
+
+    <!-- Brand panel (large screens) -->
+    <div class="col-lg-6 auth-brand d-none d-lg-flex align-items-center justify-content-center p-5">
+      <div class="auth-brand-inner">
+        <div class="d-flex align-items-center gap-3 mb-5">
+          <span class="auth-mark"><i class="ri-leaf-line"></i></span>
+          <div>
+            <div class="fw-bold fs-4 lh-1 text-white">TAMRIS</div>
+            <small class="text-white-50">Traditional and Alternative Health Practice Council</small>
+          </div>
+        </div>
+        <h1 class="display-6 mb-3">Listing and registration of traditional medicines, online.</h1>
+        <p class="lead mb-4">Apply, pay, follow every step of the evaluation and download your certificate without visiting the office.</p>
+        <div class="row g-3">
+          <div class="col-6"><div class="auth-feature h-100"><i class="ri-file-list-3-line"></i>
+            <div><div class="fw-semibold">Online applications</div><small>Listing and Category II registration in one place.</small></div></div></div>
+          <div class="col-6"><div class="auth-feature h-100"><i class="ri-route-line"></i>
+            <div><div class="fw-semibold">Track every step</div><small>See where your application is and what is needed next.</small></div></div></div>
+          <div class="col-6"><div class="auth-feature h-100"><i class="ri-secure-payment-line"></i>
+            <div><div class="fw-semibold">Verified payments</div><small>Fees checked by Finance before each step opens.</small></div></div></div>
+          <div class="col-6"><div class="auth-feature h-100"><i class="ri-award-line"></i>
+            <div><div class="fw-semibold">Certificates</div><small>Download, print and renew your certificates.</small></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form panel -->
+    <div class="col-lg-6 auth-form d-flex flex-column align-items-center justify-content-center px-4 py-5">
+      <div class="auth-wrap {% block wrap_class %}{% endblock %}">
+        <div class="d-flex d-lg-none align-items-center gap-2 mb-4">
+          <span class="auth-mark" style="width:44px;height:44px;font-size:1.3rem"><i class="ri-leaf-line"></i></span>
+          <div><div class="fw-bold fs-5 lh-1 text-dark">TAMRIS</div><small class="text-muted">Traditional Medicines Registry</small></div>
+        </div>
+
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show auth-alert" role="alert">
+          {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+
+        {% block card %}{% endblock %}
+
+        <div class="text-center auth-footer mt-5">&copy; {% now "Y" %} TAMRIS &middot; Traditional and Alternative Health Practice Council</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<script src="{% static 'apollo/js/jquery.min.js' %}"></script>
+<script src="{% static 'apollo/js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'apollo/js/tamris-enterprise.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

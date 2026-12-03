@@ -7,9 +7,9 @@
 
     <!-- App brand starts -->
     <div class="app-brand ms-3">
-      <a href="{% url 'users:dashboard' %}" class="d-flex align-items-center text-decoration-none">
-        <img src="{% static 'apollo/images/logo.svg' %}?v=2" class="logo" alt="TAMRIS Logo" style="height: 32px;">
-        <span class="ms-2 fw-bold text-primary fs-4">TAMRIS</span>
+      <a href="{% url 'users:dashboard' %}" class="d-flex align-items-center text-decoration-none gap-2">
+        <span class="sb-mark"><i class="ri-leaf-line"></i></span>
+        <span class="sb-name">TAMRIS<small>Traditional Medicines Registry</small></span>
       </a>
     </div>
     <!-- App brand ends -->
@@ -25,25 +25,12 @@
 
   <!-- Sidebar profile starts -->
   <div class="sidebar-profile">
-    <a href="{% url 'users:onboarding' %}" class="text-decoration-none text-center d-block">
-      {% if user.profile_photo_url %}
-      <div class="mb-2" style="margin: 0 auto; width: 48px; height: 48px;">
-        <img src="{{ user.profile_photo_url }}" alt="Profile Photo" class="rounded-circle"
-          style="width: 48px; height: 48px; object-fit: cover; border: 2px solid var(--bs-primary);">
-      </div>
-      {% else %}
-      <div
-        class="icon-box md bg-primary-lighten rounded-circle mb-2 d-flex align-items-center justify-content-center text-primary"
-        style="width: 48px; height: 48px; font-size: 1.5rem; margin: 0 auto;">
-        <i class="ri-user-3-line"></i>
-      </div>
-      {% endif %}
-      <h6 class="mb-1 profile-name text-nowrap text-truncate text-primary" title="{{ user.display_name }}">
-        {{ user.display_name }}
-      </h6>
-      <small class="profile-name text-nowrap text-truncate text-muted">
-        {{ user.all_roles|join:", "|default:"Administrator" }}
-      </small>
+    <a href="{% url 'users:onboarding' %}" class="sb-user" title="{{ user.greeting_name }}">
+      <span class="sb-avatar">{% if user.profile_photo_url %}<img src="{{ user.profile_photo_url }}" alt="">{% else %}{{ user.avatar_initial }}{% endif %}</span>
+      <span class="sb-user-text">
+        <strong>{{ user.greeting_name }}</strong>
+        <small>{{ user.all_roles|join:", "|default:"Administrator" }}</small>
+      </span>
     </a>
   </div>
   <!-- Sidebar profile ends -->
@@ -240,6 +227,11 @@
           <span class="menu-text">Reports & Registry</span>
         </a>
         <ul class="treeview-menu">
+          {% if user.is_admin or user.is_registrar or user.is_committee %}
+          <li>
+            <a href="{% url 'reports:board' %}">Board Report</a>
+          </li>
+          {% endif %}
           {% if user.is_committee or user.is_registrar %}
           <li>
             <a href="{% url 'reports:dashboard' %}">Reports Overview</a>

@@ -1,35 +1,50 @@
-{% extends 'base.html' %}
-{% load crispy_forms_tags %}
+{% extends 'partials/auth_base.html' %}
 
 {% block title %}Login - TAMRIS{% endblock %}
 
-{% block content %}
-<div class="container">
-    <div class="row justify-content-center align-items-center" style="min-height: 85vh;">
-        <div class="col-md-6 col-lg-4">
-            <div class="card shadow-lg border-0 p-4 p-md-5">
-                <div class="text-center mb-4">
-                    <div class="icon-box lg bg-primary-lighten rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; background-color: rgba(0, 123, 255, 0.1);">
-                        <i class="ri-login-box-line text-primary fs-2"></i>
-                    </div>
-                    <h3 class="fw-bold mb-1">Welcome Back</h3>
-                    <p class="text-muted small">Please sign in to your TAMRIS account</p>
-                </div>
-                
-                <form method="post" action="{% url 'users:frontend_login' %}">
-                    {% csrf_token %}
-                    {{ form|crispy }}
-                    <button type="submit" class="btn btn-primary w-100 mt-4 py-2 fw-bold d-inline-flex align-items-center justify-content-center shadow-sm">
-                        <i class="ri-login-box-line me-2"></i> Log In
-                    </button>
-                </form>
-                
-                <div class="text-center mt-4 pt-3 border-top d-flex flex-column gap-2">
-                    <span class="small"><a href="{% url 'users:password_reset' %}" class="text-muted text-decoration-none"><i class="ri-key-line me-1"></i>Forgot your password?</a></span>
-                    <span class="small text-muted">Don't have an account? <a href="{% url 'users:frontend_register' %}" class="fw-bold text-decoration-none">Register here</a></span>
-                </div>
-            </div>
-        </div>
+{% block card %}
+<h2 class="mb-1">Welcome back</h2>
+<p class="text-muted mb-4">Sign in with your email or username. Applicants and Council staff all use this page.</p>
+
+{% if form.non_field_errors %}
+<div class="alert alert-danger d-flex gap-2 align-items-start auth-alert" role="alert">
+  <i class="ri-error-warning-fill mt-1"></i>
+  <div>{% for error in form.non_field_errors %}{{ error }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+</div>
+{% endif %}
+
+<form method="post" action="{% url 'users:frontend_login' %}" novalidate data-busy="Signing in…">
+  {% csrf_token %}
+  <div class="mb-3">
+    <label for="id_username" class="mb-2">Email or username</label>
+    <div class="input-icon">
+      <i class="ri-user-line"></i>
+      <input type="text" name="username" id="id_username" class="form-control{% if form.username.errors %} is-invalid{% endif %}" value="{{ form.username.value|default:'' }}" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus required>
     </div>
+    {% for error in form.username.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+  </div>
+  <div class="mb-2">
+    <label for="id_password" class="mb-2">Password</label>
+    <div class="input-icon">
+      <i class="ri-lock-2-line"></i>
+      <input type="password" name="password" id="id_password" class="form-control{% if form.password.errors %} is-invalid{% endif %}" autocomplete="current-password" required>
+      <button type="button" class="toggle-pass" data-target="id_password" aria-label="Show password"><i class="ri-eye-line"></i></button>
+    </div>
+    {% for error in form.password.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+  </div>
+  <div class="d-flex justify-content-end mb-4">
+    <a href="{% url 'users:password_reset' %}" class="link-brand small">Forgot password?</a>
+  </div>
+  <button type="submit" class="btn btn-brand w-100">Sign in <i class="ri-arrow-right-line ms-1"></i></button>
+</form>
+
+<div class="help-box mt-4">
+  <div class="d-flex gap-2">
+    <i class="ri-user-add-line" style="color:var(--brand)"></i>
+    <div class="small text-muted">
+      <strong class="text-dark">New to TAMRIS?</strong> <a class="link-brand" href="{% url 'users:frontend_register' %}">Create an account</a>
+      with your email. You will receive a code to confirm it, then complete your profile before applying.
+    </div>
+  </div>
 </div>
 {% endblock %}

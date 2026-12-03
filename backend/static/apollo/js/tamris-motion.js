@@ -115,11 +115,12 @@
 
     // ── Greeting by time of day on the welcome card ────────────────────────────
     function greet() {
-        var heading = document.querySelector('.bg-3 h6');
-        if (!heading || !/welcome back/i.test(heading.textContent)) return;
         var hour = new Date().getHours();
-        var greeting = hour < 12 ? 'Good morning,' : hour < 17 ? 'Good afternoon,' : 'Good evening,';
-        heading.textContent = greeting;
+        var greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+        var heading = document.querySelector('.bg-3 h6');
+        if (heading && /welcome back/i.test(heading.textContent)) heading.textContent = greeting + ',';
+        var hero = document.querySelector('.tamris-greet');
+        if (hero) hero.textContent = hero.textContent.replace(/^Welcome back/, greeting);
     }
 
     document.addEventListener('DOMContentLoaded', function () {

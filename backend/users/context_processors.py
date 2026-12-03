@@ -2,6 +2,8 @@ from .models import CustomUser, LegacyClaim
 from medicines.models import MedicineApplication
 
 EMPTY = {
+    'header_task_items': [],
+    'header_task_total': 0,
     'pending_reviews_count': 0,
     'pending_preliminary_count': 0,
     'pending_payment_count': 0,
@@ -49,8 +51,15 @@ def pending_reviews_count(request):
         claim_count = LegacyClaim.objects.filter(status='PENDING').count()
         returned_count = MedicineApplication.objects.filter(is_legacy=True, is_void=False, legacy_verification_status='RETURNED').count()
 
+        task_items = staff_task_items(user, {
+            'reviews': count, 'preliminary': prelim_count, 'payments': payment_count, 'scientific': sci_count,
+            'final': final_count, 'scheduling': insp_sched_count, 'legacy': legacy_count, 'claims': claim_count,
+            'returned': returned_count,
+        })
         return {
             **EMPTY,
+            'header_task_items': task_items,
+            'header_task_total': sum(item[1] for item in task_items),
             'pending_reviews_count': count,
             'pending_preliminary_count': prelim_count,
             'pending_payment_count': payment_count,
@@ -86,9 +95,13 @@ def pending_reviews_count(request):
         return app.status == 'FULL_REGISTRATION'  # only renewal payments make a certified medicine a task
 
     payment_tasks = [app for app in tasks if is_payment_task(app)]
+    from django.urls import reverse
+    applicant_items = [('Applications needing your action', len(tasks), reverse('medicines:applicant_applications') + '?filter=tasks_all')] if tasks else []
 
     return {
         **EMPTY,
+        'header_task_items': applicant_items,
+        'header_task_total': len(tasks),
         'my_applications_all_count': my_applications_all_count,
         'my_applications_listed_count': my_applications_listed_count,
         'my_applications_cat_ii_count': my_applications_cat_ii_count,
@@ -98,3 +111,28 @@ def pending_reviews_count(request):
         'my_tasks_cat_ii_count': sum(1 for app in tasks if not is_payment_task(app) and app.application_type == 'CATEGORY_II'),
         'my_tasks_payment_count': len(payment_tasks),
     }
+
+
+def staff_task_items(user, counts):
+    """Work waiting for this user, by the duties they hold: (label, count, link). Shown in the top bar."""
+    from django.urls import reverse
+    items = []
+
+    def add(label, key, url_name, query=''):
+        if counts.get(key):
+            items.append((label, counts[key], reverse(url_name) + query))
+
+    if user.is_evaluator or user.is_admin:
+        add('New applicant accounts to verify', 'reviews', 'users:staff_registration_list')
+        add('Preliminary screening', 'preliminary', 'medicines:staff_preliminary_list')
+        add('Scientific evaluation', 'scientific', 'medicines:staff_scientific_list')
+        add('Inspections to schedule', 'scheduling', 'medicines:inspection_dashboard', '?tab=pending')
+    if user.is_finance or user.is_admin:
+        add('Payments to verify', 'payments', 'medicines:staff_payment_list')
+    if user.is_registrar or user.is_admin:
+        add('Certificates to approve', 'final', 'medicines:final_approval_list')
+        add('Legacy certificates to verify', 'legacy', 'medicines:legacy_verification_list')
+        add('Link requests', 'claims', 'medicines:claim_list')
+    if user.is_data_clerk:
+        add('Legacy records returned to you', 'returned', 'medicines:legacy_dashboard', '?show=returned')
+    return items

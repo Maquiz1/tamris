@@ -10,7 +10,8 @@ from .views import (
     reupload_document_view, system_users_list_view, system_user_create_view,
     system_user_update_view, system_user_detail_view, applicant_users_list_view,
     send_phone_otp_view, verify_phone_otp_view, resend_email_otp_view,
-    resend_staff_activation_view, resend_applicant_otp_view, verify_applicant_email_view
+    resend_staff_activation_view, resend_applicant_otp_view, verify_applicant_email_view,
+    account_settings_view,
 )
 
 app_name = 'users'
@@ -51,6 +52,7 @@ urlpatterns = [
     path('onboarding/', onboarding_wizard_view, name='onboarding'),
     path('dashboard/', dashboard_view, name='dashboard'),
     path('profile/', profile_view, name='profile'),
+    path('account/', account_settings_view, name='account_settings'),
     path('profile/send-phone-otp/', send_phone_otp_view, name='send_phone_otp'),
     path('profile/verify-phone-otp/', verify_phone_otp_view, name='verify_phone_otp'),
     

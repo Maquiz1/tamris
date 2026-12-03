@@ -1,10 +1,31 @@
 from django import forms
 from users.models import CustomUser, Role
 
-class StaffUserCreationForm(forms.ModelForm):
+
+class NameAndUsernameMixin:
+    """Title, names and an optional username, shared by the staff forms and Account settings."""
+
+    def clean_username(self):
+        username = (self.cleaned_data.get('username') or '').strip().lower()
+        if not username:
+            return None
+        taken = CustomUser.all_objects.filter(username=username)
+        if self.instance.pk:
+            taken = taken.exclude(pk=self.instance.pk)
+        if taken.exists():
+            raise forms.ValidationError('This username is already taken.')
+        return username
+
+    def clean_first_name(self):
+        return (self.cleaned_data.get('first_name') or '').strip()
+
+    def clean_last_name(self):
+        return (self.cleaned_data.get('last_name') or '').strip()
+
+class StaffUserCreationForm(NameAndUsernameMixin, forms.ModelForm):
     class Meta:
         model = CustomUser
-        fields = ('email', 'phone_number')
+        fields = ('name_prefix', 'first_name', 'last_name', 'email', 'username', 'phone_number')
         widgets = {
             'phone_number': forms.TextInput(attrs={'placeholder': '0XXX-XXX-XXX (e.g. 0789-653-278)'}),
         }
@@ -18,10 +39,10 @@ class StaffUserCreationForm(forms.ModelForm):
     def __init__(self, *args, request_user=None, **kwargs):
         super().__init__(*args, **kwargs)
 
-class StaffUserUpdateForm(forms.ModelForm):
+class StaffUserUpdateForm(NameAndUsernameMixin, forms.ModelForm):
     class Meta:
         model = CustomUser
-        fields = ('email', 'phone_number', 'role', 'additional_roles', 'is_active')
+        fields = ('name_prefix', 'first_name', 'last_name', 'email', 'username', 'phone_number', 'role', 'additional_roles', 'is_active')
         widgets = {
             'phone_number': forms.TextInput(attrs={'placeholder': '0XXX-XXX-XXX (e.g. 0789-653-278)'}),
             'role': forms.Select(attrs={'class': 'form-select'}),
@@ -47,3 +68,22 @@ class StaffUserUpdateForm(forms.ModelForm):
         self.fields['additional_roles'].help_text = "Select any additional roles for this staff member."
 
 
+
+
+class AccountSettingsForm(NameAndUsernameMixin, forms.ModelForm):
+    """What a signed-in person may change about their own account."""
+
+    class Meta:
+        model = CustomUser
+        fields = ('name_prefix', 'first_name', 'last_name', 'username')
+        labels = {'name_prefix': 'Title'}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Applicants' names come from the profile the Council verified, so they are not edited here
+        profile = getattr(self.instance, 'applicant_profile', None)
+        if profile is not None and getattr(profile, 'individual', None) is not None:
+            del self.fields['first_name']
+            del self.fields['last_name']
+        for field in self.fields.values():
+            field.widget.attrs.setdefault('class', 'form-select' if isinstance(field.widget, forms.Select) else 'form-control')

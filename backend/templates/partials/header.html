@@ -2,380 +2,67 @@
 <!-- App header starts -->
           <div class="app-header d-flex align-items-center">
 
-            <!-- Brand container sm starts -->
-            <div class="brand-container-sm d-xl-none d-flex align-items-center">
-
-              <!-- App brand starts -->
-              <div class="app-brand">
-                <a href="{% url 'users:dashboard' %}">
-                  <img src="{% static 'apollo/images/logo.svg' %}?v=2" class="logo" alt="TAMRIS Logo">
-                </a>
-              </div>
-              <!-- App brand ends -->
-
-              <!-- Toggle sidebar starts -->
-              <button type="button" class="toggle-sidebar">
+            <!-- Menu toggle (small screens): the Apollo script opens the sidebar via .toggle-sidebar -->
+            <div class="brand-container-sm d-xl-none d-flex align-items-center me-1">
+              <button type="button" class="toggle-sidebar" aria-label="Open menu">
                 <i class="ri-menu-line"></i>
               </button>
-              <!-- Toggle sidebar ends -->
-
             </div>
-            <!-- Brand container sm ends -->
 
-            <!-- Search container starts -->
-            <div class="search-container d-xl-block d-none">
-              <input type="text" class="form-control" id="searchId" placeholder="Search">
-              <i class="ri-search-line"></i>
+            <!-- Page title (filled from the page's <title>) -->
+            <div class="tb-title flex-grow-1">
+              <h1 id="tb-page-title">TAMRIS</h1>
+              <small class="d-none d-sm-block">{% now "l, j F Y" %}</small>
             </div>
-            <!-- Search container ends -->
 
-            <!-- App header actions starts -->
-            <div class="header-actions">
+            <div class="d-flex align-items-center gap-2">
 
-              <!-- Header actions starts -->
-              <div class="d-lg-flex d-none gap-2">
-
-                <!-- Select country dropdown starts -->
-                <div class="dropdown">
-                  <a class="dropdown-toggle header-icon" href="#!" role="button" data-bs-toggle="dropdown"
-                    aria-expanded="false" title="Swahili">
-                    <img src="{% static 'apollo/images/flags/1x1/tz.svg' %}" class="header-country-flag" alt="Tanzania">
-                  </a>
-                  <div class="dropdown-menu dropdown-menu-end dropdown-mini">
-                    <div class="country-container">
-                      <a href="#!" class="py-2" title="English">
-                        <img src="{% static 'apollo/images/flags/1x1/us.svg' %}" alt="USA">
-                      </a>
-                    </div>
-                  </div>
-                </div>
-                <!-- Select country dropdown ends -->
-
-                <!-- Bookmarks starts -->
-                <div class="dropdown">
-                  <a class="dropdown-toggle header-icon" href="#!" role="button" data-bs-toggle="dropdown"
-                    aria-expanded="false">
-                    <i class="ri-star-line"></i>
-                  </a>
-                  <div class="dropdown-menu dropdown-menu-end dropdown-300">
-                    <h5 class="fw-semibold px-3 py-2 text-primary">Bookmarks</h5>
-
-                    <div class="d-flex justify-content-center gap-3">
-                      <a href="doctors-cards.html" class="text-center">
-                        <div class="icon-box lg bg-primary-subtle rounded-5 mb-1">
-                          <i class="ri-stethoscope-line text-primary fs-4"></i>
-                        </div>
-                        Doctors
-                      </a>
-                      <a href="staff.html" class="text-center">
-                        <div class="icon-box lg bg-primary-subtle rounded-5 mb-1">
-                          <i class="ri-nurse-line text-primary fs-4"></i>
-                        </div>
-                        Staff
-                      </a>
-                      <a href="patients-list.html" class="text-center">
-                        <div class="icon-box lg bg-primary-subtle rounded-5 mb-1">
-                          <i class="ri-group-2-line text-primary fs-4"></i>
-                        </div>
-                        Patients
-                      </a>
-                    </div>
-
-                    <!-- View all button starts -->
-                    <div class="d-grid m-3">
-                      <a href="javascript:void(0)" class="btn btn-outline-primary">Add New Bookmark</a>
-                    </div>
-                    <!-- View all button ends -->
-
-                  </div>
-                </div>
-                <!-- Bookmarks ends -->
-
-                <!-- Notifications dropdown starts -->
-                <div class="dropdown">
-                  <a class="dropdown-toggle header-icon" href="#!" role="button" data-bs-toggle="dropdown"
-                    aria-expanded="false">
-                    <i class="ri-list-check-3"></i>
-                    <span class="count-label warning"></span>
-                  </a>
-                  <div class="dropdown-menu dropdown-menu-end dropdown-300">
-                    <h5 class="fw-semibold px-3 py-2 text-primary">Activity</h5>
-
-                    <!-- Scroll starts -->
-                    <div class="scroll300">
-
-                      <!-- Activity List Starts -->
-                      <div class="p-3">
-                        <ul class="p-0 activity-list2">
-                          <li class="activity-item pb-3 mb-3">
-                            <a href="#!">
-                              <h5 class="fw-regular">
-                                <i class="ri-circle-fill text-danger me-1"></i>
-                                Invoices.
-                              </h5>
-                              <div class="ps-3 ms-2 border-start">
-                                <div class="d-flex align-items-center mb-2">
-                                  <div class="flex-shrink-0">
-                                    <img src="{% static 'apollo/images/products/1.jpg' %}" class="img-3x rounded-1"
-                                      alt="Hospital Admin Templates">
-                                  </div>
-                                  <div class="flex-grow-1 ms-3">
-                                    23 invoices have been paid to the MediCare Labs.
-                                  </div>
-                                </div>
-                                <p class="m-0 small">10:20AM Today</p>
-                              </div>
-                            </a>
-                          </li>
-                          <li class="activity-item pb-3 mb-3">
-                            <a href="#!">
-                              <h5 class="fw-regular">
-                                <i class="ri-circle-fill text-info me-1"></i>
-                                Purchased.
-                              </h5>
-                              <div class="ps-3 ms-2 border-start">
-                                <div class="d-flex align-items-center mb-2">
-                                  <div class="flex-shrink-0">
-                                    <img src="{% static 'apollo/images/products/2.jpg' %}" class="img-3x rounded-1"
-                                      alt="Hospital Admin Templates">
-                                  </div>
-                                  <div class="flex-grow-1 ms-3">
-                                    28 new surgical equipments have been purchased.
-                                  </div>
-                                </div>
-                                <p class="m-0 small">04:30PM Today</p>
-                              </div>
-                            </a>
-                          </li>
-                          <li class="activity-item pb-3 mb-3">
-                            <a href="#!">
-                              <h5 class="fw-regular">
-                                <i class="ri-circle-fill text-success me-1"></i>
-                                Appointed.
-                              </h5>
-                              <div class="ps-3 ms-2 border-start">
-                                <div class="d-flex align-items-center mb-2">
-                                  <div class="flex-shrink-0">
-                                    <img src="{% static 'apollo/images/products/8.jpg' %}" class="img-3x rounded-1"
-                                      alt="Hospital Admin Templates">
-                                  </div>
-                                  <div class="flex-grow-1 ms-3">
-                                    36 new doctors and 28 staff members appointed.
-                                  </div>
-                                </div>
-                                <p class="m-0 small">06:50PM Today</p>
-                              </div>
-                            </a>
-                          </li>
-                          <li class="activity-item">
-                            <a href="#!">
-                              <h5 class="fw-regular">
-                                <i class="ri-circle-fill text-warning me-1"></i>
-                                Requested
-                              </h5>
-                              <div class="ps-3 ms-2 border-start">
-                                <div class="d-flex align-items-center mb-2">
-                                  <div class="flex-shrink-0">
-                                    <img src="{% static 'apollo/images/products/9.jpg' %}" class="img-3x rounded-1"
-                                      alt="Hospital Admin Templates">
-                                  </div>
-                                  <div class="flex-grow-1 ms-3">
-                                    Requested for 6 new vehicles for medical emergency. .
-                                  </div>
-                                </div>
-                                <p class="m-0 small">08:30PM Today</p>
-                              </div>
-                            </a>
-                          </li>
-                        </ul>
-                      </div>
-                      <!-- Activity List Ends -->
-
-                    </div>
-                    <!-- Scroll ends -->
-
-                    <!-- View all button starts -->
-                    <div class="d-grid m-3">
-                      <a href="javascript:void(0)" class="btn btn-primary">View all</a>
-                    </div>
-                    <!-- View all button ends -->
-
-                  </div>
-                </div>
-                <!-- Notifications dropdown ends -->
-
-                <!-- Notifications dropdown starts -->
-                <div class="dropdown">
-                  <a class="dropdown-toggle header-icon" href="#!" role="button" data-bs-toggle="dropdown"
-                    aria-expanded="false">
-                    <i class="ri-alarm-warning-line"></i>
-                    <span class="count-label success"></span>
-                  </a>
-                  <div class="dropdown-menu dropdown-menu-end dropdown-300">
-                    <h5 class="fw-semibold px-3 py-2 text-primary">Alerts</h5>
-
-                    <!-- Scroll starts -->
-                    <div class="scroll300">
-
-                      <!-- Alert list starts -->
-                      <div class="p-3">
-                        <div class="d-flex py-2">
-                          <div class="icon-box md bg-primary rounded-circle me-3">
-                            <span class="fw-bold fs-6 text-white">BS</span>
-                          </div>
-                          <div class="m-0">
-                            <h6 class="mb-1 fw-semibold">Becky Shah</h6>
-                            <p class="mb-1">
-                              Appointed as a new President 2014-2025
-                            </p>
-                            <p class="small m-0 opacity-50">Today, 07:30pm</p>
-                          </div>
-                        </div>
-                        <div class="d-flex py-2">
-                          <div class="icon-box md bg-primary rounded-circle me-3">
-                            <span class="fw-bold fs-6 text-white">UF</span>
-                          </div>
-                          <div class="m-0">
-                            <h6 class="mb-1 fw-semibold">Ursula Frazier</h6>
-                            <p class="mb-1">
-                              Congratulate, James for new job.
-                            </p>
-                            <p class="small m-0 opacity-50">Today, 08:00pm</p>
-                          </div>
-                        </div>
-                        <div class="d-flex py-2">
-                          <div class="icon-box md bg-primary rounded-circle me-3">
-                            <span class="fw-bold fs-6 text-white">MK</span>
-                          </div>
-                          <div class="m-0">
-                            <h6 class="mb-1 fw-semibold">Myra Kane</h6>
-                            <p class="mb-1">
-                              Lewis added new doctors training schedule.
-                            </p>
-                            <p class="small m-0 opacity-50">Today, 09:30pm</p>
-                          </div>
-                        </div>
-                      </div>
-                      <!-- Alert list ends -->
-
-                    </div>
-                    <!-- Scroll ends -->
-
-                    <!-- View all button starts -->
-                    <div class="d-grid m-3">
-                      <a href="javascript:void(0)" class="btn btn-primary">View all</a>
-                    </div>
-                    <!-- View all button ends -->
-
-                  </div>
-                </div>
-                <!-- Notifications dropdown ends -->
-
-                <!-- Messages dropdown starts -->
-                <div class="dropdown">
-                  <a class="dropdown-toggle header-icon" href="#!" role="button" data-bs-toggle="dropdown"
-                    aria-expanded="false">
-                    <i class="ri-message-3-line"></i>
-                    <span class="count-label"></span>
-                  </a>
-                  <div class="dropdown-menu dropdown-menu-end dropdown-300">
-                    <h5 class="fw-semibold px-3 py-2 text-primary">Messages</h5>
-
-                    <!-- Scroll starts -->
-                    <div class="scroll300">
-
-                      <!-- Messages list starts -->
-                      <div class="p-3">
-                        <div class="d-flex py-2">
-                          <img src="{% static 'apollo/images/doctor3.png' %}" class="img-3x me-3 rounded-5"
-                            alt="Hospital Admin Templates">
-                          <div class="m-0">
-                            <h6 class="mb-1 fw-semibold">Albert Winters</h6>
-                            <p class="mb-1">
-                              Appointed as a new President 2014-2025
-                            </p>
-                            <p class="small m-0 opacity-50">Today, 07:30pm</p>
-                          </div>
-                        </div>
-                        <div class="d-flex py-2">
-                          <img src="{% static 'apollo/images/doctor1.png' %}" class="img-3x me-3 rounded-5"
-                            alt="Hospital Admin Templates">
-                          <div class="m-0">
-                            <h6 class="mb-1 fw-semibold">Van Robinson</h6>
-                            <p class="mb-1">
-                              Congratulate, James for new job.
-                            </p>
-                            <p class="small m-0 opacity-50">Today, 08:00pm</p>
-                          </div>
-                        </div>
-                        <div class="d-flex py-2">
-                          <img src="{% static 'apollo/images/doctor4.png' %}" class="img-3x me-3 rounded-5"
-                            alt="Hospital Admin Templates">
-                          <div class="m-0">
-                            <h6 class="mb-1 fw-semibold">Mara Coffey</h6>
-                            <p class="mb-1">
-                              Lewis added new doctors training schedule.
-                            </p>
-                            <p class="small m-0 opacity-50">Today, 09:30pm</p>
-                          </div>
-                        </div>
-                      </div>
-                      <!-- Messages list ends -->
-
-                    </div>
-                    <!-- Scroll ends -->
-
-                    <!-- View all button starts -->
-                    <div class="d-grid m-3">
-                      <a href="javascript:void(0)" class="btn btn-primary">View all</a>
-                    </div>
-                    <!-- View all button ends -->
-
-                  </div>
-                </div>
-              </div>
-              <!-- Header actions ends -->
-
-              <!-- Header user settings starts -->
-              <div class="dropdown ms-3">
-                <a id="userSettings" class="dropdown-toggle d-flex align-items-center" href="#!" role="button"
-                  data-bs-toggle="dropdown" aria-expanded="false">
-                  <div class="avatar-box">
-                    {% if user.profile_photo_url %}
-                      <img src="{{ user.profile_photo_url }}" class="img-2xx rounded-5" alt="Profile Photo" style="object-fit: cover; width: 36px; height: 36px;">
-                    {% else %}
-                      <div class="img-2xx rounded-5 bg-secondary d-flex align-items-center justify-content-center text-white fw-bold shadow-sm" style="width: 36px; height: 36px; font-size: 16px;">
-                        {{ user.display_name|make_list|first|upper|default:user.email|make_list|first|upper }}
-                      </div>
-                    {% endif %}
-                    <span class="status busy"></span>
-                  </div>
+              <!-- Work waiting for this user -->
+              <div class="dropdown">
+                <a class="tb-btn" href="#!" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="My tasks" title="My tasks">
+                  <i class="ri-notification-3-line"></i>
+                  {% if header_task_total %}<span class="tb-count num">{{ header_task_total }}</span>{% endif %}
                 </a>
-                <div class="dropdown-menu dropdown-menu-end shadow-lg">
-                  <div class="px-3 py-2">
-                    <span class="small">{{ user.all_roles|join:", "|default:"Administrator" }}</span>
-                    <h6 class="m-0">
-                      {% if user.is_superuser %}
-                        Superuser
-                      {% else %}
-                        {{ user.display_name }}
-                      {% endif %}
-                    </h6>
+                <div class="dropdown-menu dropdown-menu-end tb-menu">
+                  <div class="tb-menu-head">
+                    <strong class="d-block text-dark">My tasks</strong>
+                    <small class="text-muted">{% if header_task_total %}{{ header_task_total }} item{{ header_task_total|pluralize }} waiting for you{% else %}Nothing waiting for you{% endif %}</small>
                   </div>
-                  <div class="mx-3 mt-2">
-                    <a href="{% url 'users:onboarding' %}" class="dropdown-item rounded px-2 py-1 d-flex align-items-center gap-2">
-                      <i class="ri-user-line"></i> My Profile
-                    </a>
-                  </div>
-                  <div class="mx-3 my-2 d-grid">
-                    <a href="{% url 'users:frontend_logout' %}" class="btn btn-danger">Logout</a>
-                  </div>
+                  {% for label, count, url in header_task_items %}
+                    <a class="dropdown-item" href="{{ url }}"><i class="ri-checkbox-blank-circle-fill" style="font-size:.5rem;color:var(--brand)"></i><span class="flex-grow-1">{{ label }}</span><span class="pill tone-brand num">{{ count }}</span></a>
+                  {% empty %}
+                    <div class="px-3 pb-2 small text-muted"><i class="ri-checkbox-circle-line text-success me-1"></i>All clear.</div>
+                  {% endfor %}
                 </div>
               </div>
-              <!-- Header user settings ends -->
+
+              <!-- User menu -->
+              <div class="dropdown">
+                <a id="userSettings" class="tb-user dropdown-toggle-nocaret" href="#!" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  <span class="tb-avatar">
+                    {% if user.profile_photo_url %}<img src="{{ user.profile_photo_url }}" alt="">{% else %}{{ user.avatar_initial }}{% endif %}
+                  </span>
+                  <span class="tb-user-text d-none d-md-block">
+                    <strong>{% if user.is_superuser %}Superuser{% else %}{{ user.greeting_name }}{% endif %}</strong>
+                    <small>{{ user.all_roles|join:", "|default:"Administrator" }}</small>
+                  </span>
+                  <i class="ri-arrow-down-s-line text-muted d-none d-md-inline"></i>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end tb-menu">
+                  <div class="tb-menu-head">
+                    <strong class="d-block text-dark text-truncate">{% if user.is_superuser %}Superuser{% else %}{{ user.greeting_name }}{% endif %}</strong>
+                    <small class="text-muted d-block text-truncate">{{ user.email }}</small>
+                    <small class="text-muted d-block text-truncate">{{ user.all_roles|join:", "|default:"Administrator" }}</small>
+                  </div>
+                  <div class="dropdown-divider"></div>
+                  <a href="{% url 'users:dashboard' %}" class="dropdown-item"><i class="ri-home-5-line"></i> Dashboard</a>
+                  <a href="{% url 'users:onboarding' %}" class="dropdown-item"><i class="ri-user-line"></i> My profile</a>
+                  <a href="{% url 'users:account_settings' %}" class="dropdown-item"><i class="ri-settings-3-line"></i> Account settings</a>
+                  <div class="dropdown-divider"></div>
+                  <a href="{% url 'users:frontend_logout' %}" class="dropdown-item text-danger"><i class="ri-logout-box-r-line text-danger"></i> Log out</a>
+                </div>
+              </div>
 
             </div>
-            <!-- App header actions ends -->
-
           </div>
-          <!-- App header ends -->
+<!-- App header ends -->

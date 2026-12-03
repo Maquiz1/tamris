@@ -1,102 +1,75 @@
 {% extends 'base.html' %}
-{% load crispy_forms_tags %}
 
-{% block title %}Manage System Users - TAMRIS{% endblock %}
+{% block title %}Staff - TAMRIS{% endblock %}
 
 {% block content %}
 <div class="app-body">
-    <!-- Header Card -->
-    <div class="row gx-3 mb-3">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-body py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <div>
-                        <a href="{% url 'users:dashboard' %}" class="text-decoration-none text-muted mb-1 d-inline-flex align-items-center">
-                            <i class="ri-arrow-left-line me-1"></i> Back to Dashboard
-                        </a>
-                        <h3 class="mb-0 mt-1">System Users</h3>
-                        <p class="text-muted mb-0 small">Manage staff roles like Evaluator, Inspector, and Accountant.</p>
-                    </div>
-                    <div>
-                        <a href="{% url 'users:system_user_create' %}" class="btn btn-primary fw-bold px-4 py-2 d-inline-flex align-items-center shadow-sm">
-                            <i class="ri-user-add-line me-2"></i> Create New Staff User
-                        </a>
-                    </div>
-                </div>
+
+    <div class="ent-hero">
+        <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 align-items-lg-end">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-3"><span class="hero-chip"><i class="ri-shield-user-line"></i>Administration</span></div>
+                <h1>Staff &amp; roles</h1>
+                <div class="hero-sub mt-1">Council staff and the duties each person holds. A person can hold several roles. Superusers are managed in Django admin.</div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'users:system_user_create' %}" class="btn btn-hero btn-hero-primary"><i class="ri-user-add-line me-1"></i> Add staff</a>
+                <a href="{% url 'users:applicant_users_list' %}" class="btn btn-hero btn-hero-ghost"><i class="ri-group-line me-1"></i> Applicants</a>
             </div>
         </div>
     </div>
 
-    <!-- Table Card -->
-    <div class="row gx-3">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table align-middle mb-0 table-hover table-striped">
-                            <thead>
-                                <tr>
-                                    <th class="px-4 py-3">Email</th>
-                                    <th class="px-4 py-3">Role</th>
-                                    <th class="px-4 py-3">Phone</th>
-                                    <th class="px-4 py-3">Status</th>
-                                    <th class="px-4 py-3 text-end">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for staff in staff_users %}
-                                <tr>
-                                    <td class="px-4 py-3 fw-bold text-primary">{{ staff.email }}</td>
-                                    <td class="px-4 py-3">
-                                        {% if staff.is_superuser %}
-                                            <span class="badge bg-dark rounded-pill">Superuser</span>
-                                        {% elif staff.role %}
-                                            <span class="badge {% if staff.role.name == 'Admin' %}bg-danger{% elif staff.role.name == 'Accountant' %}bg-success{% else %}bg-primary{% endif %} rounded-pill">
-                                                {{ staff.role.name }}
-                                            </span>
-                                        {% else %}
-                                            <span class="badge bg-secondary rounded-pill">Not Assigned</span>
-                                        {% endif %}
-                                    </td>
-                                    <td class="px-4 py-3 text-muted">{{ staff.phone_number|default:"-" }}</td>
-                                    <td class="px-4 py-3">
-                                        {% if not staff.is_email_verified %}
-                                            <span class="text-warning fw-bold d-inline-flex align-items-center"><i class="ri-mail-unread-fill me-1"></i> Pending Activation</span>
-                                        {% elif staff.is_active %}
-                                            <span class="text-success fw-bold d-inline-flex align-items-center"><i class="ri-checkbox-circle-fill me-1"></i> Active</span>
-                                        {% else %}
-                                            <span class="text-danger fw-bold d-inline-flex align-items-center"><i class="ri-close-circle-fill me-1"></i> Inactive</span>
-                                        {% endif %}
-                                    </td>
-                                    <td class="px-4 py-3 text-end">
-                                        <div class="btn-group" role="group">
-                                            {% if not staff.is_email_verified %}
-                                            <a href="{% url 'users:resend_staff_activation' staff.pk %}" class="btn btn-sm btn-outline-warning d-inline-flex align-items-center" title="Resend Activation Email">
-                                                <i class="ri-mail-send-line me-1"></i> Resend Code
-                                            </a>
-                                            {% endif %}
-                                            <a href="{% url 'users:system_user_detail' staff.pk %}" class="btn btn-sm btn-outline-info d-inline-flex align-items-center">
-                                                <i class="ri-eye-line me-1"></i> View
-                                            </a>
-                                            <a href="{% url 'users:system_user_update' staff.pk %}" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center">
-                                                <i class="ri-edit-line me-1"></i> Edit
-                                            </a>
-                                        </div>
-                                    </td>
-                                </tr>
-                                {% empty %}
-                                <tr>
-                                    <td colspan="5" class="text-center py-5 text-muted">
-                                        <i class="ri-group-line fs-1 d-block mb-3"></i>
-                                        No system users found.
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-lg-3"><div class="kpi"><div class="kpi-top"><span class="kpi-chip tone-brand"><i class="ri-team-line"></i></span><span class="kpi-tag">Staff</span></div><div class="kpi-value num">{{ staff_summary.total }}</div><div class="kpi-label">Staff accounts</div><div class="kpi-hint">{{ staff_summary.active }} active</div></div></div>
+        <div class="col-6 col-lg-3"><div class="kpi"><div class="kpi-top"><span class="kpi-chip tone-amber"><i class="ri-mail-close-line"></i></span><span class="kpi-tag">Pending</span></div><div class="kpi-value num">{{ staff_summary.not_activated }}</div><div class="kpi-label">Not activated yet</div><div class="kpi-hint">Have not confirmed their email</div></div></div>
+        <div class="col-6 col-lg-3"><div class="kpi"><div class="kpi-top"><span class="kpi-chip tone-red"><i class="ri-user-unfollow-line"></i></span><span class="kpi-tag">Action</span></div><div class="kpi-value num">{{ staff_summary.no_role }}</div><div class="kpi-label">Without a role</div><div class="kpi-hint">Cannot open any work page</div></div></div>
+        <div class="col-6 col-lg-3"><div class="kpi"><div class="kpi-top"><span class="kpi-chip tone-violet"><i class="ri-quill-pen-line"></i></span><span class="kpi-tag">Approvals</span></div><div class="kpi-value num">{% for name, n in role_counts %}{% if name == 'Registrar' %}{{ n }}{% endif %}{% endfor %}</div><div class="kpi-label">Registrars</div><div class="kpi-hint">At least two are needed to verify legacy certificates</div></div></div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            <div class="d-flex flex-wrap gap-2">
+                {% for name, n in role_counts %}<span class="pill {% if n %}tone-brand{% else %}tone-slate{% endif %}">{{ name }} <span class="num">{{ n }}</span></span>{% endfor %}
             </div>
+            <span class="hint">{{ staff_users|length }} shown</span>
+        </div>
+        <div class="table-responsive">
+            <table class="ent-table">
+                <thead><tr><th>Name</th><th>Roles</th><th>Phone</th><th>Last login</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                <tbody>
+                    {% for staff in staff_users %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'users:system_user_detail' staff.pk %}" class="person">
+                                <span class="avatar alt">{{ staff.display_name|make_list|first|upper }}</span>
+                                <span class="min-w-0"><strong>{{ staff.display_name }}</strong><span class="sub d-block text-break">{{ staff.email }}</span></span>
+                            </a>
+                        </td>
+                        <td>
+                            {% for r in staff.all_roles %}<span class="pill {% if r == 'Admin' %}tone-red{% elif r == 'Accountant' %}tone-green{% elif r == 'Registrar' %}tone-violet{% elif r == 'Inspector' %}tone-amber{% elif r == 'Committee' or r == 'Data Clerk' %}tone-slate{% else %}tone-sky{% endif %} me-1 mb-1">{{ r }}</span>{% empty %}<span class="pill tone-red" title="Users without a role cannot open a work page">No role</span>{% endfor %}
+                        </td>
+                        <td class="text-nowrap">{{ staff.phone_number|default:"–" }}</td>
+                        <td class="text-nowrap">{% if staff.last_login %}{{ staff.last_login|date:"d M Y" }}<span class="sub d-block">{{ staff.last_login|timesince }} ago</span>{% else %}<span class="text-muted">Never</span>{% endif %}</td>
+                        <td>
+                            {% if not staff.is_email_verified %}<span class="pill tone-amber"><i class="ri-mail-line"></i>Not activated</span>
+                            {% elif staff.is_active %}<span class="pill tone-green"><i class="ri-checkbox-blank-circle-fill" style="font-size:.45rem"></i>Active</span>
+                            {% else %}<span class="pill tone-slate"><i class="ri-forbid-line"></i>Inactive</span>{% endif %}
+                        </td>
+                        <td>
+                            <div class="row-actions">
+                                {% if not staff.is_email_verified %}
+                                <a href="{% url 'users:resend_staff_activation' staff.pk %}" class="row-btn warn" title="Resend activation email" aria-label="Resend activation email to {{ staff.email }}"><i class="ri-mail-send-line"></i></a>
+                                {% endif %}
+                                <a href="{% url 'users:system_user_detail' staff.pk %}" class="row-btn" title="View" aria-label="View {{ staff.email }}"><i class="ri-eye-line"></i></a>
+                                <a href="{% url 'users:system_user_update' staff.pk %}" class="row-btn" title="Edit roles" aria-label="Edit {{ staff.email }}"><i class="ri-pencil-line"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6"><div class="empty"><i class="ri-user-line"></i>No staff yet.</div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
     </div>
 </div>

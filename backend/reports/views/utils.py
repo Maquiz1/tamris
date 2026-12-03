@@ -25,6 +25,7 @@ REPORT_ACCESS = {
     'revenue': lambda u: u.is_admin or u.is_finance or u.is_registrar or u.is_committee,
     'renewals': lambda u: u.is_admin or u.is_evaluator or u.is_registrar or u.is_committee or u.is_finance,
     'users': lambda u: u.is_admin or u.is_committee,
+    'board': lambda u: u.is_admin or u.is_registrar or u.is_committee,
 }
 
 

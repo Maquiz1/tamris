@@ -1,125 +1,103 @@
 {% extends 'base.html' %}
-
-{% block title %}System Administrator Dashboard - TAMRIS{% endblock %}
-
+{% block title %}Admin Dashboard - TAMRIS{% endblock %}
 {% block content %}
 <div class="app-body">
-  
-  <div class="row gx-3">
-    <div class="col-12">
-      <div class="card mb-3 bg-3">
-        <div class="card-body">
-          <div class="py-3 px-2 text-dark">
-            <h6>Welcome Back,</h6>
-            <h3 class="mb-1">{{ user.display_name }}</h3>
-            <p class="fw-normal mb-0">System Administrator Dashboard &middot; You are logged in as <strong>{{ user.all_roles|join:", "|default:"Superuser" }}</strong>.</p>
+
+  <div class="ent-hero">
+    <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 align-items-lg-end">
+      <div>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <span class="hero-chip"><i class="ri-shield-user-line"></i>{{ user.all_roles|join:", "|default:"Superuser" }}</span>
+          <span class="hero-chip"><i class="ri-calendar-line"></i>{{ month_label }}</span>
+        </div>
+        <h1 class="tamris-greet">Welcome back, {{ user.greeting_name }}</h1>
+        <div class="hero-sub mt-1">Work waiting across the Council today, and how the register is doing this month.</div>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'reports:board' %}" class="btn btn-hero btn-hero-primary"><i class="ri-government-line me-1"></i> Board report</a>
+        <a href="{% url 'reports:dashboard' %}" class="btn btn-hero btn-hero-ghost"><i class="ri-bar-chart-box-line me-1"></i> All reports</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Waiting for the Council</div>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><a class="kpi" href="{% url 'users:staff_registration_list' %}">
+      <div class="kpi-top"><span class="kpi-chip tone-brand"><i class="ri-user-shared-line"></i></span><span class="kpi-tag">Accounts</span></div>
+      <div class="kpi-value num">{{ admin_pending_users }}</div><div class="kpi-label">Profiles to verify</div><div class="kpi-hint">Submitted by applicants</div></a></div>
+    <div class="col-6 col-xl-3"><a class="kpi" href="{% url 'medicines:staff_preliminary_list' %}">
+      <div class="kpi-top"><span class="kpi-chip tone-sky"><i class="ri-flask-line"></i></span><span class="kpi-tag">Evaluation</span></div>
+      <div class="kpi-value num">{{ admin_pending_evaluations }}</div><div class="kpi-label">Applications to evaluate</div><div class="kpi-hint">Preliminary and scientific</div></a></div>
+    <div class="col-6 col-xl-3"><a class="kpi" href="{% url 'medicines:inspection_dashboard' %}">
+      <div class="kpi-top"><span class="kpi-chip tone-amber"><i class="ri-calendar-event-line"></i></span><span class="kpi-tag">Inspection</span></div>
+      <div class="kpi-value num">{{ admin_pending_inspections }}</div><div class="kpi-label">Inspections scheduled</div><div class="kpi-hint">Reports still to submit</div></a></div>
+    <div class="col-6 col-xl-3"><a class="kpi" href="{% url 'medicines:staff_payment_list' %}">
+      <div class="kpi-top"><span class="kpi-chip tone-red"><i class="ri-money-dollar-circle-line"></i></span><span class="kpi-tag">Finance</span></div>
+      <div class="kpi-value num">{{ payments_submitted }}</div><div class="kpi-label">Payments to verify</div><div class="kpi-hint">{{ finance_pending_payments }} bills not yet verified in total</div></a></div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-xl-7">
+      <div class="panel h-100">
+        <div class="panel-head"><h2>This month</h2><span class="hint">{{ month_label }}</span></div>
+        <div class="panel-body">
+          <div class="row g-3">
+            <div class="col-6 col-md-3"><div class="small text-muted">Applications received</div><div class="kpi-value num" style="font-size:1.5rem">{{ month.applications_received }}</div></div>
+            <div class="col-6 col-md-3"><div class="small text-muted">Certificates issued</div><div class="kpi-value num" style="font-size:1.5rem">{{ month.certificates_issued }}</div></div>
+            <div class="col-6 col-md-3"><div class="small text-muted">Revenue (TZS)</div><div class="kpi-value num" style="font-size:1.5rem">{{ month.revenue|floatformat:"0g" }}</div></div>
+            <div class="col-6 col-md-3"><div class="small text-muted">New applicants</div><div class="kpi-value num" style="font-size:1.5rem">{{ month.new_applicants }}</div></div>
           </div>
+          <hr class="my-3">
+          <div class="row g-3 align-items-center">
+            <div class="col-sm-5 d-flex align-items-center gap-3">
+              {% with total=register.valid|add:register.expired %}
+              <div class="ring" style="--size:92px; --p: {% if total %}{% widthratio register.valid total 100 %}{% else %}0{% endif %};"><span class="num" style="font-size:1.05rem">{{ register.valid }}</span></div>
+              {% endwith %}
+              <div><div class="fw-bold text-dark">Valid certificates</div><div class="small text-muted">{{ register.valid_listing }} listing · {{ register.valid_category_ii }} Category II</div></div>
+            </div>
+            <div class="col-sm-7">
+              <a class="d-flex justify-content-between small text-decoration-none mb-2" href="{% url 'reports:renewals' %}?window=90"><span class="text-muted">Expire within 90 days</span><strong class="num" style="color:var(--amber)">{{ register.expiring_90 }}</strong></a>
+              <a class="d-flex justify-content-between small text-decoration-none" href="{% url 'reports:renewals' %}?window=expired"><span class="text-muted">Expired, not renewed</span><strong class="num" style="color:var(--red)">{{ register.expired }}</strong></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-5">
+      <div class="panel h-100">
+        <div class="panel-head"><h2>Applications in progress</h2><span class="pill tone-brand num">{{ pipeline_total }}</span></div>
+        <div class="panel-body">
+          {% for r in pipeline %}{% if r.count %}
+          <div class="bar-row">
+            <span class="bar-label">{{ r.label }}</span>
+            <span class="bar-value num">{{ r.count }}{% if r.over_30 and r.council %} <span class="pill tone-amber ms-1">{{ r.over_30 }} &gt;30d</span>{% endif %}</span>
+            <div class="bar-track"><div class="bar-fill{% if not r.council %} sky{% endif %}" style="width:{{ r.pct }}%"></div></div>
+          </div>
+          {% endif %}{% empty %}{% endfor %}
+          {% if not pipeline_total %}<div class="empty"><i class="ri-inbox-line"></i>No applications in progress.</div>{% endif %}
         </div>
       </div>
     </div>
   </div>
 
-  <div class="row gx-3">
-    <!-- Pending Accounts Card -->
-    <div class="col-xl-3 col-sm-6 col-12">
-      <div class="card mb-3">
-        <div class="card-body">
-          <div class="d-flex align-items-center">
-            <div class="p-2 border border-primary rounded-circle me-3">
-              <div class="icon-box md bg-primary-lighten rounded-5">
-                <i class="ri-user-add-line fs-4 text-primary"></i>
-              </div>
-            </div>
-            <div class="d-flex flex-column">
-              <h1 class="lh-1">{{ admin_pending_users }}</h1>
-              <p class="m-0">Pending Accounts</p>
-            </div>
-          </div>
-          <div class="d-flex align-items-end justify-content-between mt-3">
-            <a class="text-primary fw-bold" href="{% url 'users:staff_registration_list' %}">
-              <span>Review Users</span>
-              <i class="ri-arrow-right-line ms-1"></i>
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Pending Evaluations Card -->
-    <div class="col-xl-3 col-sm-6 col-12">
-      <div class="card mb-3">
-        <div class="card-body">
-          <div class="d-flex align-items-center">
-            <div class="p-2 border border-info rounded-circle me-3">
-              <div class="icon-box md bg-info-lighten rounded-5">
-                <i class="ri-flask-line fs-4 text-info"></i>
-              </div>
-            </div>
-            <div class="d-flex flex-column">
-              <h1 class="lh-1">{{ admin_pending_evaluations }}</h1>
-              <p class="m-0">Pending Evaluations</p>
-            </div>
-          </div>
-          <div class="d-flex align-items-end justify-content-between mt-3">
-            <a class="text-info fw-bold" href="{% url 'medicines:staff_preliminary_list' %}">
-              <span>Evaluate Apps</span>
-              <i class="ri-arrow-right-line ms-1"></i>
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Pending Inspections Card -->
-    <div class="col-xl-3 col-sm-6 col-12">
-      <div class="card mb-3">
-        <div class="card-body">
-          <div class="d-flex align-items-center">
-            <div class="p-2 border border-warning rounded-circle me-3">
-              <div class="icon-box md bg-warning-lighten rounded-5">
-                <i class="ri-shield-check-line fs-4 text-warning"></i>
-              </div>
-            </div>
-            <div class="d-flex flex-column">
-              <h1 class="lh-1">{{ admin_pending_inspections }}</h1>
-              <p class="m-0">Pending Inspections</p>
-            </div>
-          </div>
-          <div class="d-flex align-items-end justify-content-between mt-3">
-            <a class="text-warning fw-bold" href="{% url 'medicines:inspection_dashboard' %}">
-              <span>Manage Inspections</span>
-              <i class="ri-arrow-right-line ms-1"></i>
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Pending Payments Card -->
-    <div class="col-xl-3 col-sm-6 col-12">
-      <div class="card mb-3">
-        <div class="card-body">
-          <div class="d-flex align-items-center">
-            <div class="p-2 border border-danger rounded-circle me-3">
-              <div class="icon-box md bg-danger-lighten rounded-5">
-                <i class="ri-money-dollar-circle-line fs-4 text-danger"></i>
-              </div>
-            </div>
-            <div class="d-flex flex-column">
-              <h1 class="lh-1">{{ finance_pending_payments }}</h1>
-              <p class="m-0">Pending Payments</p>
-            </div>
-          </div>
-          <div class="d-flex align-items-end justify-content-between mt-3">
-            <a class="text-danger fw-bold" href="{% url 'medicines:staff_payment_list' %}">
-              <span>Verify Payments</span>
-              <i class="ri-arrow-right-line ms-1"></i>
-            </a>
-          </div>
-        </div>
-      </div>
+  <div class="panel">
+    <div class="panel-head"><h2>Recently updated applications</h2><a href="{% url 'reports:applications' %}" class="hint text-decoration-none">All applications <i class="ri-arrow-right-line"></i></a></div>
+    <div class="table-responsive">
+      <table class="ent-table">
+        <thead><tr><th>Medicine</th><th>Applicant</th><th>Service</th><th>Status</th><th>Updated</th></tr></thead>
+        <tbody>
+          {% for app in recent_applications %}
+          <tr>
+            <td><strong class="text-dark">{{ app.medicine_name }}</strong><span class="sub d-block">{{ app.reference_number }}</span></td>
+            <td>{{ app.holder_name }}</td>
+            <td>{% if app.is_listing %}<span class="pill tone-sky">Listing</span>{% else %}<span class="pill tone-violet">Category II</span>{% endif %}</td>
+            <td><span class="pill tone-brand">{{ app.display_status }}</span></td>
+            <td class="text-nowrap">{{ app.updated_at|date:"d M Y" }}<span class="sub d-block">{{ app.updated_at|timesince }} ago</span></td>
+          </tr>
+          {% empty %}<tr><td colspan="5"><div class="empty"><i class="ri-file-list-3-line"></i>No applications yet.</div></td></tr>{% endfor %}
+        </tbody>
+      </table>
     </div>
   </div>
-
 </div>
 {% endblock %}

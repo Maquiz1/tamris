@@ -8,6 +8,7 @@ from users.models import CustomUser
 from users.serializers import CustomUserSerializer, LoginSerializer, VerifyOTPSerializer, PasswordResetSerializer
 import pyotp
 from django.shortcuts import render, redirect
+from django.utils import timezone
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -48,6 +49,18 @@ def dashboard_view(request):
         context['admin_pending_evaluations'] = MedicineApplication.objects.filter(status__in=['UNDER_REVIEW', 'PRELIMINARY_APPROVED', 'INSPECTION_COMPLETED'], is_legacy=False).count()
         context['admin_pending_inspections'] = InspectionSchedule.objects.filter(status='SCHEDULED').count()
         context['finance_pending_payments'] = Payment.objects.filter(is_verified=False).count()
+        context['payments_submitted'] = Payment.objects.filter(is_verified=False, control_number__isnull=False).exclude(control_number='').count()
+        from reports import metrics
+        today = timezone.localdate()
+        month_start = today.replace(day=1)
+        context['month'] = metrics.period_figures(month_start, today)
+        context['register'] = metrics.register_snapshot()
+        context['pipeline'], context['pipeline_total'] = metrics.pipeline_now()
+        context['month_label'] = today.strftime('%B %Y')
+        context['recent_applications'] = (
+            MedicineApplication.objects.filter(is_legacy=False).exclude(status__in=['PENDING_APPLICATION_FEE', 'DRAFT'])
+            .select_related('applicant').order_by('-updated_at')[:6]
+        )
         return render(request, 'users/dashboards/admin.html', context)
     elif role_name in ['Evaluator', 'Inspector']:
         from medicines.models import InspectionSchedule
@@ -69,6 +82,14 @@ def dashboard_view(request):
     elif role_name == 'Accountant':
         context['finance_pending_payments'] = Payment.objects.filter(is_verified=False).count()
         context['finance_verified_payments'] = Payment.objects.filter(is_verified=True).count()
+        context['payments_submitted'] = Payment.objects.filter(is_verified=False, control_number__isnull=False).exclude(control_number='').count()
+        context['payments_awaiting'] = context['finance_pending_payments'] - context['payments_submitted']
+        from reports import metrics
+        today = timezone.localdate()
+        context['month'] = metrics.period_figures(today.replace(day=1), today)
+        context['services'] = metrics.revenue_by_service(today.replace(day=1), today)
+        context['month_label'] = today.strftime('%B %Y')
+        context['recent_payments'] = Payment.objects.filter(is_verified=False, control_number__isnull=False).exclude(control_number='').select_related('application', 'application__applicant').order_by('updated_at')[:6]
         return render(request, 'users/dashboards/finance.html', context)
     else:
         from medicines.legacy import find_legacy_matches

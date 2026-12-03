@@ -114,3 +114,148 @@ class UnverifiedApplicantTests(TestCase):
         self.stuck.refresh_from_db()
         self.assertTrue(self.stuck.is_email_verified)
         self.assertIn('verified manually by admin@x.com', self.stuck.review_remarks)
+
+
+class RegistrationBotProtectionTests(TestCase):
+    """The public sign-up form turns away automated submissions without bothering real people."""
+
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+
+    def form(self, email, seconds_ago=10, **extra):
+        import time
+        from django.core import signing
+        data = {
+            'email': email, 'password1': 'Dawa-Asili-2026!', 'password2': 'Dawa-Asili-2026!',
+            'form_token': signing.dumps({'t': time.time() - seconds_ago}, salt='tamris.register'),
+        }
+        data.update(extra)
+        return data
+
+    def test_real_person_can_register(self):
+        response = self.client.post(reverse('users:frontend_register'), self.form('mganga@example.com'))
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(CustomUser.objects.filter(email='mganga@example.com').exists())
+
+    def test_hidden_field_blocks_bot_and_sends_no_email(self):
+        from django.core import mail
+        self.client.post(reverse('users:frontend_register'), self.form('bot@example.com', website='http://spam.example'))
+        self.assertFalse(CustomUser.objects.filter(email='bot@example.com').exists())
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_too_fast_or_without_token_is_blocked(self):
+        self.client.post(reverse('users:frontend_register'), self.form('fast@example.com', seconds_ago=0))
+        data = self.form('notoken@example.com'); data.pop('form_token')
+        self.client.post(reverse('users:frontend_register'), data)
+        self.assertFalse(CustomUser.objects.filter(email__in=['fast@example.com', 'notoken@example.com']).exists())
+
+    def test_sign_ups_per_address_are_limited(self):
+        for i in range(7):
+            self.client.logout()
+            self.client.post(reverse('users:frontend_register'), self.form(f'many{i}@example.com'), REMOTE_ADDR='10.0.0.9')
+        self.assertEqual(CustomUser.objects.filter(email__startswith='many').count(), 5)
+
+    def test_form_page_has_token_and_trap(self):
+        page = self.client.get(reverse('users:frontend_register'))
+        self.assertContains(page, 'name="form_token"')
+        self.assertContains(page, 'name="website"')
+
+
+class PurgeUnverifiedSignupsTests(TestCase):
+    def test_lists_first_and_deletes_only_empty_unconfirmed_accounts(self):
+        import datetime
+        from io import StringIO
+        from django.core.management import call_command
+        from django.utils import timezone
+        old = timezone.now() - datetime.timedelta(days=10)
+        bot = CustomUser.objects.create_user(email='bot@spam.com', password='x')
+        recent = CustomUser.objects.create_user(email='recent@spam.com', password='x')
+        confirmed = CustomUser.objects.create_user(email='real@example.com', password='x', is_email_verified=True)
+        CustomUser.objects.filter(pk__in=[bot.pk, confirmed.pk]).update(date_joined=old)
+
+        out = StringIO()
+        call_command('purge_unverified_signups', stdout=out)
+        self.assertIn('bot@spam.com', out.getvalue())
+        self.assertIn('Nothing was changed', out.getvalue())
+        self.assertTrue(CustomUser.objects.filter(email='bot@spam.com').exists())
+
+        call_command('purge_unverified_signups', '--confirm', stdout=StringIO())
+        self.assertFalse(CustomUser.all_objects.filter(email='bot@spam.com').exists())
+        self.assertTrue(CustomUser.objects.filter(email='recent@spam.com').exists())
+        self.assertTrue(CustomUser.objects.filter(email='real@example.com').exists())
+
+
+class GreetingAndUsernameLoginTests(TestCase):
+    def setUp(self):
+        from users.models import CustomUser
+        self.User = CustomUser
+        self.user = CustomUser.objects.create_user(email='Jane@Example.com', password='Pass-12345', is_email_verified=True)
+
+    def test_greeting_order(self):
+        u = self.user
+        self.assertEqual(u.greeting_name, 'Jane@example.com')          # nothing else known: email
+        u.username = 'Jane.M'; u.save()
+        self.assertEqual(u.username, 'jane.m')                           # stored in lower case
+        self.assertEqual(u.greeting_name, 'jane.m')                      # username next
+        u.first_name, u.last_name = 'Jane', 'Mushi'; u.save()
+        self.assertEqual(u.greeting_name, 'Jane Mushi')                  # full name first
+        u.name_prefix = 'Dr.'; u.save()
+        self.assertEqual(u.greeting_name, 'Dr. Jane Mushi')              # with title
+        self.assertEqual(u.avatar_initial, 'J')
+        u.username = ''; u.save()
+        self.assertIsNone(self.User.objects.get(pk=u.pk).username)       # blank is stored as empty, not ''
+
+    def test_sign_in_with_email_or_username(self):
+        self.user.username = 'jmushi'; self.user.save()
+        login = reverse('users:frontend_login')
+        for value in ('Jane@Example.com', 'jane@example.com', 'jmushi', 'JMushi'):
+            self.client.logout()
+            page = self.client.post(login, {'username': value, 'password': 'Pass-12345'})
+            self.assertRedirects(page, reverse('users:dashboard'), fetch_redirect_response=False, msg_prefix=value)
+        self.client.logout()
+        page = self.client.post(login, {'username': 'jmushi', 'password': 'wrong'})
+        self.assertContains(page, 'correct email or username')
+
+    def test_username_does_not_work_before_email_is_confirmed(self):
+        u = self.User.objects.create_user(email='new@example.com', password='Pass-12345', username='newbie')
+        page = self.client.post(reverse('users:frontend_login'), {'username': 'newbie', 'password': 'Pass-12345'})
+        self.assertEqual(page.status_code, 200)  # form shown again with an error
+        page = self.client.post(reverse('users:frontend_login'), {'username': u.email, 'password': 'Pass-12345'})
+        self.assertRedirects(page, reverse('users:frontend_verify_otp'), fetch_redirect_response=False)
+
+    def test_unconfirmed_account_can_only_reach_the_code_page(self):
+        u = self.User.objects.create_user(email='new@example.com', password='Pass-12345')
+        self.client.force_login(u)
+        for url in (reverse('users:dashboard'), reverse('users:account_settings'), reverse('users:onboarding'), '/medicines/'):
+            page = self.client.get(url)
+            self.assertRedirects(page, reverse('users:frontend_verify_otp'), fetch_redirect_response=False, msg_prefix=url)
+        self.assertEqual(self.client.get(reverse('users:frontend_verify_otp')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('users:frontend_logout')).status_code, 302)
+
+    def test_account_settings(self):
+        other = self.User.objects.create_user(email='o@example.com', password='x', username='taken', is_email_verified=True)
+        self.client.force_login(self.user)
+        url = reverse('users:account_settings')
+        self.assertContains(self.client.get(url), 'You will be greeted as')
+        page = self.client.post(url, {'name_prefix': 'Prof.', 'first_name': 'Jane', 'last_name': 'Mushi', 'username': 'TAKEN'})
+        self.assertContains(page, 'already taken')
+        page = self.client.post(url, {'name_prefix': 'Prof.', 'first_name': 'Jane', 'last_name': 'Mushi', 'username': 'jane_m'})
+        self.assertRedirects(page, url)
+        self.user.refresh_from_db()
+        self.assertEqual((self.user.greeting_name, self.user.username), ('Prof. Jane Mushi', 'jane_m'))
+        page = self.client.post(url, {'username': 'bad name!'})
+        self.assertContains(page, 'starting with a letter')
+
+
+class ExistingSessionsSurviveTests(TestCase):
+    def test_session_from_before_the_new_backend_still_works(self):
+        from django.contrib.auth import SESSION_KEY, BACKEND_SESSION_KEY, HASH_SESSION_KEY
+        u = CustomUser.objects.create_user(email='old@example.com', password='x', is_email_verified=True)
+        session = self.client.session
+        session[SESSION_KEY] = str(u.pk)
+        session[BACKEND_SESSION_KEY] = 'django.contrib.auth.backends.ModelBackend'
+        session[HASH_SESSION_KEY] = u.get_session_auth_hash()
+        session.save()
+        page = self.client.get(reverse('users:account_settings'))
+        self.assertEqual(page.status_code, 200)

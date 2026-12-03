@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+
+{% block title %}Board Report - TAMRIS{% endblock %}
+
+{% block content %}
+<div class="app-body">
+
+    <!-- Header -->
+    <div class="ent-hero">
+        <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 align-items-lg-end">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="hero-chip"><i class="ri-government-line"></i>Board pack</span>
+                    <span class="hero-chip"><i class="ri-calendar-line"></i>{{ period_label }}</span>
+                </div>
+                <h1>Board Report</h1>
+                <div class="hero-sub mt-1">Results for {{ start|date:"j M Y" }} to {{ end|date:"j M Y" }}, compared with {{ prev_start|date:"j M Y" }} to {{ prev_end|date:"j M Y" }}. Register and pipeline figures are as of today.</div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 no-print">
+                <button type="button" class="btn btn-hero btn-hero-primary" onclick="window.print()"><i class="ri-printer-line me-1"></i> Print / PDF</button>
+                <a href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=csv" class="btn btn-hero btn-hero-ghost"><i class="ri-download-2-line me-1"></i> CSV</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Period selector -->
+    <div class="panel mb-3 no-print">
+        <div class="panel-body py-3">
+            <form method="get" class="d-flex flex-wrap gap-2 align-items-end">
+                <nav class="status-tabs flex-grow-1" aria-label="Period">
+                    {% for k, name in periods %}<a href="?period={{ k }}" class="{% if period_key == k %}active{% endif %}">{{ name }}</a>{% endfor %}
+                </nav>
+                <input type="hidden" name="period" value="custom">
+                <div><label class="form-label small text-muted mb-1">From</label><input type="date" name="start_date" class="form-control form-control-sm" value="{% if period_key == 'custom' %}{{ start|date:'Y-m-d' }}{% endif %}" required></div>
+                <div><label class="form-label small text-muted mb-1">To</label><input type="date" name="end_date" class="form-control form-control-sm" value="{% if period_key == 'custom' %}{{ end|date:'Y-m-d' }}{% endif %}" required></div>
+                <button class="btn btn-primary btn-sm px-3">Show</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Headline -->
+    <div class="row g-3 mb-3">
+        {% for c in cards %}
+        <div class="col-6 col-lg-4 col-xxl-2">
+            <div class="kpi">
+                <div class="kpi-top">
+                    <span class="kpi-chip {{ c.tone }}"><i class="{{ c.icon }}"></i></span>
+                    {% if c.pct is not None %}
+                        <span class="kpi-trend {{ c.trend }}">{% if c.pct > 0 %}<i class="ri-arrow-up-line"></i>{% elif c.pct < 0 %}<i class="ri-arrow-down-line"></i>{% endif %}{{ c.pct|stringformat:"d"|cut:"-" }}%</span>
+                    {% else %}<span class="kpi-tag">new</span>{% endif %}
+                </div>
+                <div class="kpi-value num">
+                    {% if c.value is None %}<span class="text-muted">–</span>
+                    {% elif c.unit == 'TZS' %}{{ c.value|floatformat:"0g" }}<span class="fs-6 fw-bold text-muted"> TZS</span>
+                    {% elif c.unit == '%' %}{{ c.value }}<span class="fs-6 fw-bold text-muted">%</span>
+                    {% elif c.unit == 'days' %}{{ c.value }}<span class="fs-6 fw-bold text-muted"> days</span>
+                    {% else %}{{ c.value }}{% endif %}
+                </div>
+                <div class="kpi-label">{{ c.title }}</div>
+                <div class="kpi-hint">{{ c.hint }}</div>
+                <div class="kpi-hint">Previous: {% if c.prev is None %}–{% elif c.unit == 'TZS' %}{{ c.prev|floatformat:"0g" }} TZS{% else %}{{ c.prev }}{% if c.unit == '%' %}%{% elif c.unit == 'days' %} days{% endif %}{% endif %}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="row g-3 mb-3">
+        <!-- Needs attention -->
+        <div class="col-lg-5">
+            <div class="panel h-100">
+                <div class="panel-head"><h2><i class="ri-flag-line me-1" style="color:var(--accent)"></i> Needs the board's attention</h2></div>
+                <div class="panel-body">
+                    {% for icon, tone, text in attention %}
+                        <div class="d-flex gap-3 align-items-start mb-3">
+                            <span class="kpi-chip {{ tone }}" style="width:34px;height:34px;font-size:1rem"><i class="{{ icon }}"></i></span>
+                            <div class="small fw-semibold text-dark pt-1">{{ text }}</div>
+                        </div>
+                    {% empty %}
+                        <div class="d-flex gap-3 align-items-center"><span class="kpi-chip tone-green"><i class="ri-checkbox-circle-line"></i></span><div class="fw-semibold text-success">Nothing needs escalation.</div></div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <!-- Register today -->
+        <div class="col-lg-7">
+            <div class="panel h-100">
+                <div class="panel-head"><h2>The register today</h2><span class="hint">Certificates are valid 12 months</span></div>
+                <div class="panel-body">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-sm-5 d-flex align-items-center gap-3">
+                            {% with total=register.valid|add:register.expired %}
+                            <div class="ring" style="--p: {% if total %}{% widthratio register.valid total 100 %}{% else %}0{% endif %};"><span class="num">{{ register.valid }}</span></div>
+                            {% endwith %}
+                            <div>
+                                <div class="fw-bold text-dark">Valid certificates</div>
+                                <div class="small text-muted">{{ register.valid_listing }} listing · {{ register.valid_category_ii }} Category II</div>
+                                {% if register.legacy_valid %}<div class="small text-muted">{{ register.legacy_valid }} entered from paper</div>{% endif %}
+                            </div>
+                        </div>
+                        <div class="col-sm-7">
+                            <div class="row g-2">
+                                <div class="col-4"><a class="kpi text-center" href="{% url 'reports:renewals' %}?window=30"><div class="kpi-value num" style="font-size:1.4rem;color:var(--amber)">{{ register.expiring_30 }}</div><div class="kpi-hint">expire in 30 days</div></a></div>
+                                <div class="col-4"><a class="kpi text-center" href="{% url 'reports:renewals' %}?window=90"><div class="kpi-value num" style="font-size:1.4rem;color:var(--amber)">{{ register.expiring_90 }}</div><div class="kpi-hint">expire in 90 days</div></a></div>
+                                <div class="col-4"><a class="kpi text-center" href="{% url 'reports:renewals' %}?window=expired"><div class="kpi-value num" style="font-size:1.4rem;color:var(--red)">{{ register.expired }}</div><div class="kpi-hint">expired</div></a></div>
+                            </div>
+                            <div class="small text-muted mt-2">{{ now.renewals }} renewal{{ now.renewals|pluralize }} paid in the period (previous: {{ before.renewals }}).</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <!-- Revenue -->
+        <div class="col-xl-7">
+            <div class="panel h-100">
+                <div class="panel-head"><h2>Revenue received per month</h2><span class="hint">Verified by Finance · TZS</span></div>
+                <div class="panel-body">
+                    <div id="boardRevenueChart" style="min-height:260px"></div>
+                    <div class="row g-2 mt-2">
+                        <div class="col-4"><div class="small text-muted">Listing</div><div class="fw-bold text-dark num">{{ services.listing|floatformat:"0g" }}</div></div>
+                        <div class="col-4"><div class="small text-muted">Category II</div><div class="fw-bold text-dark num">{{ services.category_ii|floatformat:"0g" }}</div></div>
+                        <div class="col-4"><div class="small text-muted">Billed, not yet paid (today)</div><div class="fw-bold num" style="color:var(--amber)">{{ services.outstanding|floatformat:"0g" }}</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Pipeline -->
+        <div class="col-xl-5">
+            <div class="panel h-100">
+                <div class="panel-head"><h2>Applications in progress</h2><span class="pill tone-brand num">{{ pipeline_total }} today</span></div>
+                <div class="panel-body">
+                    {% for r in pipeline %}
+                        <div class="bar-row">
+                            <span class="bar-label">{{ r.label }}{% if r.council %} <span class="pill tone-slate" style="font-size:.64rem">Council</span>{% endif %}</span>
+                            <span class="bar-value num">{{ r.count }}{% if r.over_30 %} <span class="pill tone-amber ms-1" title="Waiting more than 30 days since the last change">{{ r.over_30 }} &gt;30d</span>{% endif %}</span>
+                            <div class="bar-track"><div class="bar-fill{% if r.council and r.over_30 %} amber{% elif not r.council %} sky{% endif %}" style="width:{{ r.pct }}%"></div></div>
+                        </div>
+                    {% endfor %}
+                    <div class="small text-muted mt-2">Blue steps wait for the applicant; green and amber steps wait for the Council. "&gt;30d" counts days since the application last changed.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <!-- Regions -->
+        <div class="col-lg-5">
+            <div class="panel h-100">
+                <div class="panel-head"><h2>Valid certificates by region</h2><span class="hint">{{ region_count }} region{{ region_count|pluralize }}</span></div>
+                <div class="panel-body">
+                    {% for r in regions %}
+                        <div class="bar-row">
+                            <span class="bar-label">{{ r.region }}</span><span class="bar-value num">{{ r.n }}</span>
+                            <div class="bar-track"><div class="bar-fill" style="width:{{ r.pct }}%"></div></div>
+                        </div>
+                    {% empty %}<div class="empty"><i class="ri-map-pin-line"></i>No valid certificates yet.</div>{% endfor %}
+                </div>
+            </div>
+        </div>
+        <!-- Inspections and applicants -->
+        <div class="col-lg-7">
+            <div class="row g-3 h-100">
+                <div class="col-md-6">
+                    <div class="panel h-100">
+                        <div class="panel-head"><h2>Site inspections</h2><span class="hint">In the period</span></div>
+                        <div class="panel-body d-flex align-items-center gap-3">
+                            <div class="ring" style="--size:96px; --p: {{ inspections.compliance_rate|default:0 }}; --c: var(--green);"><span class="num" style="font-size:1.05rem">{% if inspections.compliance_rate is None %}–{% else %}{{ inspections.compliance_rate }}%{% endif %}</span></div>
+                            <div class="small">
+                                <div class="fw-bold text-dark mb-1">GMP compliance</div>
+                                <div>{{ inspections.completed }} completed</div>
+                                <div class="text-success">{{ inspections.compliant }} compliant</div>
+                                <div class="text-danger">{{ inspections.not_compliant }} not compliant</div>
+                                <div class="text-muted">{{ inspections.scheduled_now }} scheduled now</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="panel h-100">
+                        <div class="panel-head"><h2>Applicants</h2><span class="hint">All time</span></div>
+                        <div class="panel-body small">
+                            <div class="d-flex justify-content-between mb-2"><span>Individuals</span><strong class="num text-dark">{{ applicants.individual }}</strong></div>
+                            <div class="d-flex justify-content-between mb-2"><span>Companies</span><strong class="num text-dark">{{ applicants.company }}</strong></div>
+                            <div class="d-flex justify-content-between mb-2"><span>Verified, can apply</span><strong class="num text-success">{{ applicants.verified }}</strong></div>
+                            <div class="d-flex justify-content-between"><span>Waiting for verification</span><strong class="num" style="color:var(--amber)">{{ applicants.awaiting_verification }}</strong></div>
+                        </div>
+                    </div>
+                </div>
+                {% if legacy.total %}
+                <div class="col-12">
+                    <div class="panel">
+                        <div class="panel-head"><h2>Paper records moved into TAMRIS</h2><span class="hint">{{ legacy.total }} entered</span></div>
+                        <div class="panel-body">
+                            <div class="bar-track mb-2" style="height:10px"><div class="bar-fill" style="width:{% widthratio legacy.verified legacy.total 100 %}%"></div></div>
+                            <div class="d-flex flex-wrap gap-3 small"><span class="text-success fw-bold">{{ legacy.verified }} verified</span><span style="color:var(--amber)">{{ legacy.pending }} waiting for the Registrar</span><span class="text-danger">{{ legacy.returned }} returned for correction</span><span class="text-muted">{{ legacy.rejected }} rejected (history)</span></div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="small text-muted">
+        <strong>How figures are counted.</strong> Applications received: submitted for evaluation in the period. Certificates issued: approved by the Registrar in the period.
+        Approval rate: certificates issued ÷ (issued + rejected) in the period, rejections dated by their last change. Revenue: payments Finance verified in the period, counting the amount paid
+        (or the bill where no amount was entered); paper-era payments are excluded. Generated {{ generated|date:"j M Y, H:i" }}.
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var el = document.querySelector('#boardRevenueChart');
+    if (!el || typeof ApexCharts === 'undefined') return;
+    new ApexCharts(el, {
+        chart: { type: 'area', height: 260, toolbar: { show: false }, fontFamily: 'Plus Jakarta Sans, sans-serif' },
+        series: [{ name: 'Received (TZS)', data: {{ chart_values|safe }} }],
+        xaxis: { categories: {{ chart_labels|safe }} },
+        yaxis: { labels: { formatter: function (v) { return Math.round(v).toLocaleString(); } } },
+        tooltip: { y: { formatter: function (v) { return Math.round(v).toLocaleString() + ' TZS'; } } },
+        dataLabels: { enabled: false },
+        stroke: { curve: 'smooth', width: 3 },
+        fill: { type: 'gradient', gradient: { opacityFrom: .35, opacityTo: .02 } },
+        colors: ['#238781'],
+        grid: { borderColor: '#eef2f7' }
+    }).render();
+});
+</script>
+{% endblock %}

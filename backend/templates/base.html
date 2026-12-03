@@ -29,6 +29,10 @@
     <link rel="stylesheet" href="{% static 'apollo/css/main.min.css' %}">
     <link rel="stylesheet" href="{% static 'apollo/css/tamris-custom.css' %}">
     <link rel="stylesheet" href="{% static 'apollo/css/tamris-motion.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="{% static 'apollo/css/tamris-enterprise.css' %}">
 
     <!-- *************
 		************ Vendor Css Files *************
@@ -113,46 +117,7 @@
           {% if user.is_authenticated and user.is_email_verified %}
             {% include "partials/header.html" %}
 
-            <!-- App hero header starts -->
-            <div class="app-hero-header d-flex align-items-center">
-
-              <!-- Breadcrumb starts -->
-              <ol class="breadcrumb">
-                <li class="breadcrumb-item text-primary" aria-current="page">
-                  {% block page_title %}
-                    {% if user.is_superuser or 'Admin' in user.all_roles %}
-                      Admin Dashboard
-                    {% elif 'Evaluator' in user.all_roles %}
-                      Evaluator Dashboard
-                    {% elif 'Inspector' in user.all_roles %}
-                      Inspector Dashboard
-                    {% elif 'Accountant' in user.all_roles %}
-                      Finance Dashboard
-                    {% elif 'Individual Applicant' in user.all_roles or 'Company Applicant' in user.all_roles %}
-                      Applicant Dashboard
-                    {% elif user.applicant_profile %}
-                      Applicant Dashboard
-                    {% else %}
-                      TAMRIS Dashboard
-                    {% endif %}
-                  {% endblock %}
-                </li>
-              </ol>
-              <!-- Breadcrumb ends -->
-
-              <!-- Sales stats starts -->
-              <div class="ms-auto d-lg-flex d-none flex-row">
-                <div class="input-group">
-                  <span class="input-group-text bg-primary-lighten">
-                    <i class="ri-calendar-2-line text-primary"></i>
-                  </span>
-                  <input type="text" id="abc" class="form-control custom-daterange">
-                </div>
-              </div>
-              <!-- Sales stats ends -->
-
-            </div>
-            <!-- App Hero header ends -->
+            {# The page title now shows in the top bar (partials/header.html) #}
           {% endif %}
 
           {% include "partials/messages.html" %}
@@ -208,6 +173,7 @@
     <!-- Custom JS files -->
     <script src="{% static 'apollo/js/custom.js' %}"></script>
     <script src="{% static 'apollo/js/tamris-motion.js' %}"></script>
+    <script src="{% static 'apollo/js/tamris-enterprise.js' %}"></script>
     <script>
       document.addEventListener('DOMContentLoaded', function() {
         // NIDA Masking: YYYYMMDD-XXXXX-XXXXX-XX (8-5-5-2 format based on actual NIDA ID)

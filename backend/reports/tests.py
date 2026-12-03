@@ -155,3 +155,63 @@ class InspectionReportTests(ReportTestCase):
         self.assertEqual(page.context['not_compliant_count'], 1)
         self.assertEqual(page.context['reinspection_count'], 1)
         self.assertEqual(self.client.get(reverse('reports:inspections'), {'result': 'not_compliant'}).context['inspections'].paginator.count, 1)
+
+
+class BoardReportTests(ReportTestCase):
+    def test_board_report_figures_and_access(self):
+        registrar = CustomUser.objects.create_user(email='reg@x.com', password='x', role=Role.objects.get(name='Registrar'), is_email_verified=True)
+        submitted = timezone.now() - datetime.timedelta(days=20)
+        issued = self.app(status='FULL_REGISTRATION', certificate_number='TZ26TL0901', submitted_at=submitted,
+                          certificate_issued_on=TODAY, certificate_expires_on=TODAY + datetime.timedelta(days=365))
+        self.app(status='UNDER_REVIEW', submitted_at=timezone.now())
+        self.pay(issued, control_number='123456789012', is_verified=True, amount_paid=Decimal('5000'), verified_at=timezone.now())
+
+        for user in (self.admin, self.committee, registrar):
+            self.client.force_login(user)
+            page = self.client.get(reverse('reports:board'))
+            self.assertEqual(page.status_code, 200, user.email)
+        now = page.context['now']
+        self.assertEqual(now['certificates_issued'], 1)
+        self.assertEqual(now['median_days'], 20)
+        self.assertEqual(now['revenue'], Decimal('5000'))
+        self.assertEqual(page.context['register']['valid'], 1)
+        self.assertEqual(page.context['pipeline_total'], 1)
+        self.assertEqual(self.client.get(reverse('reports:board'), {'export': 'csv'})['Content-Type'], 'text/csv')
+        self.assertEqual(self.client.get(reverse('reports:board'), {'period': 'custom', 'start_date': '2026-01-01', 'end_date': '2026-03-31'}).status_code, 200)
+
+        for user in (self.finance, self.clerk):
+            self.client.force_login(user)
+            self.assertEqual(self.client.get(reverse('reports:board')).status_code, 302)
+
+
+class RedesignedPagesTests(ReportTestCase):
+    def test_pages_render_for_each_role(self):
+        from users.models import CustomUser as U
+        evaluator = U.objects.create_user(email='ev@x.com', password='x', role=Role.objects.get(name='Evaluator'), is_email_verified=True)
+        for user, name in ((self.admin, 'users:dashboard'), (self.finance, 'users:dashboard'), (evaluator, 'users:dashboard'),
+                           (self.admin, 'users:system_users_list'), (self.admin, 'users:applicant_users_list'),
+                           (self.admin, 'reports:board')):
+            self.client.force_login(user)
+            page = self.client.get(reverse(name))
+            self.assertEqual(page.status_code, 200, f'{name} as {user.email}')
+            self.assertContains(page, 'tamris-enterprise.css')
+            self.assertNotContains(page, 'doctors-cards.html')  # old theme demo links are gone
+
+    def test_sign_in_pages_render(self):
+        self.client.logout()
+        for name in ('users:frontend_login', 'users:frontend_register', 'users:password_reset'):
+            page = self.client.get(reverse(name))
+            self.assertEqual(page.status_code, 200, name)
+            self.assertContains(page, 'auth-brand')
+        page = self.client.post(reverse('users:frontend_login'), {'username': 'admin@x.com', 'password': 'wrong'})
+        self.assertContains(page, 'Please enter a correct')
+        page = self.client.post(reverse('users:frontend_login'), {'username': 'admin@x.com', 'password': 'x'})
+        self.assertRedirects(page, reverse('users:dashboard'), fetch_redirect_response=False)
+
+    def test_applicant_counters_at_top_of_table(self):
+        self.client.force_login(self.admin)
+        before = self.client.get(reverse('users:applicant_users_list')).context['counters']['unverified']
+        CustomUser.objects.create_user(email='bot1@spam.com', password='x')
+        page = self.client.get(reverse('users:applicant_users_list'))
+        self.assertEqual(page.context['counters']['unverified'], before + 1)
+        self.assertContains(page, 'Waiting for email code')

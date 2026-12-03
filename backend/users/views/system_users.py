@@ -1,3 +1,4 @@
+import datetime
 from rest_framework import status, generics
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -37,7 +38,19 @@ def system_users_list_view(request):
         Q(registration_status='PENDING', is_onboarding_complete=True, role__isnull=True)
     ).exclude(is_superuser=True).distinct().order_by('email')
 
-    return render(request, 'users/system_users_list.html', {'staff_users': staff_users})
+    role_counts = [
+        (name, staff_users.filter(Q(role__name=name) | Q(additional_roles__name=name)).distinct().count())
+        for name in CustomUser.STAFF_ROLES
+    ]
+    staff_summary = {
+        'total': staff_users.count(),
+        'active': staff_users.filter(is_active=True, is_email_verified=True).count(),
+        'not_activated': staff_users.filter(is_email_verified=False).count(),
+        'no_role': staff_users.filter(role__isnull=True).count(),
+    }
+    return render(request, 'users/system_users_list.html', {
+        'staff_users': staff_users, 'role_counts': role_counts, 'staff_summary': staff_summary,
+    })
 
 @login_required
 def system_user_create_view(request):
@@ -110,10 +123,25 @@ def applicant_users_list_view(request):
         .distinct()
         .order_by('-date_joined')
     )
-    unverified_count = applicants.filter(is_email_verified=False).count()
+    now = timezone.now()
+    counters = {
+        'total': applicants.count(),
+        'confirmed': applicants.filter(is_email_verified=True).count(),
+        'unverified': applicants.filter(is_email_verified=False).count(),
+        'profile_submitted': applicants.filter(is_onboarding_complete=True).count(),
+        'council_verified': applicants.filter(registration_status='VERIFIED', is_onboarding_complete=True).count(),
+        'last_24h': applicants.filter(date_joined__gte=now - datetime.timedelta(hours=24)).count(),
+        'last_7d': applicants.filter(date_joined__gte=now - datetime.timedelta(days=7)).count(),
+        'unverified_last_7d': applicants.filter(is_email_verified=False, date_joined__gte=now - datetime.timedelta(days=7)).count(),
+    }
+    unverified_count = counters['unverified']
     status_filter = request.GET.get('status', '')
     if status_filter == 'unverified':
         applicants = applicants.filter(is_email_verified=False)
+    elif status_filter == 'confirmed':
+        applicants = applicants.filter(is_email_verified=True)
+    elif status_filter == 'submitted':
+        applicants = applicants.filter(is_onboarding_complete=True)
     
     # Optional filtering
     query = request.GET.get('q', '')
@@ -134,6 +162,7 @@ def applicant_users_list_view(request):
         'query': query,
         'status_filter': status_filter,
         'unverified_count': unverified_count,
+        'counters': counters,
         'total_applicants': applicants.count()
     })
 

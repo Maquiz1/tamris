@@ -1,175 +1,186 @@
 {% extends 'base.html' %}
-{% load crispy_forms_tags %}
 
-{% block title %}Manage Applicants - TAMRIS{% endblock %}
+{% block title %}Applicants - TAMRIS{% endblock %}
 
 {% block content %}
 <div class="app-body">
-    
-    <!-- Header Card -->
-    <div class="row gx-3 mb-3">
-        <div class="col-12">
-            <div class="card shadow-sm border-0">
-                <div class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <div>
-                        <a href="{% url 'users:dashboard' %}" class="text-decoration-none text-muted mb-1 d-inline-flex align-items-center small">
-                            <i class="ri-arrow-left-line me-1"></i> Back to Dashboard
-                        </a>
-                        <h3 class="mb-0 mt-1 fw-bold text-primary">Applicant Users</h3>
-                        <p class="text-muted mb-0 small">Manage all registered Individual and Company Applicant accounts.</p>
-                    </div>
-                    <div class="d-flex gap-2">
-                        <a href="{% url 'users:applicant_users_list' %}" class="btn btn-sm rounded-pill px-3 {% if status_filter != 'unverified' %}btn-primary{% else %}btn-outline-primary{% endif %}">All</a>
-                        <a href="?status=unverified" class="btn btn-sm rounded-pill px-3 {% if status_filter == 'unverified' %}btn-warning text-dark{% else %}btn-outline-warning text-dark{% endif %}">
-                            <i class="ri-mail-close-line me-1"></i> Email not verified <span class="badge bg-dark ms-1">{{ unverified_count }}</span>
-                        </a>
-                    </div>
-                </div>
+
+    <!-- Header -->
+    <div class="ent-hero">
+        <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 align-items-lg-end">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-3"><span class="hero-chip"><i class="ri-group-line"></i>Users</span></div>
+                <h1>Applicants</h1>
+                <div class="hero-sub mt-1">Everyone who registered as an applicant, from sign-up to a verified profile. People who never confirmed their email are shown so you can help them, or spot automated sign-ups.</div>
             </div>
+            {% if user.is_staff_member %}
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'users:staff_registration_list' %}" class="btn btn-hero btn-hero-primary"><i class="ri-user-shared-line me-1"></i> Profiles to verify</a>
+            </div>
+            {% endif %}
         </div>
     </div>
 
-    <!-- Search Card -->
-    <div class="row gx-3 mb-3">
-        <div class="col-12">
-            <div class="card shadow-sm border-0">
-                <div class="card-body py-3">
-                    <form method="get" class="d-flex flex-column flex-md-row gap-3 w-100">
-                        <div class="input-group flex-grow-1">
-                            <span class="input-group-text bg-white text-muted border-end-0"><i class="ri-search-line"></i></span>
-                            {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
-                            <input type="text" name="q" value="{{ query|default:'' }}" class="form-control border-start-0 ps-0" placeholder="Search by Email, Name, or Company..." aria-label="Search">
-                            <button class="btn btn-primary px-4 fw-bold" type="submit">Search</button>
-                            {% if query %}
-                                <a href="{% url 'users:applicant_users_list' %}" class="btn btn-outline-secondary">Clear</a>
-                            {% endif %}
-                        </div>
-                    </form>
-                </div>
-            </div>
+    <!-- Counters -->
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-lg-3">
+            <a class="kpi" href="{% url 'users:applicant_users_list' %}">
+                <div class="kpi-top"><span class="kpi-chip tone-brand"><i class="ri-team-line"></i></span><span class="kpi-tag">All</span></div>
+                <div class="kpi-value num">{{ counters.total }}</div>
+                <div class="kpi-label">Registered accounts</div>
+                <div class="kpi-hint">{{ counters.last_24h }} in the last 24 hours · {{ counters.last_7d }} in 7 days</div>
+            </a>
+        </div>
+        <div class="col-6 col-lg-3">
+            <a class="kpi" href="?status=confirmed">
+                <div class="kpi-top"><span class="kpi-chip tone-green"><i class="ri-mail-check-line"></i></span><span class="kpi-tag">Step 1</span></div>
+                <div class="kpi-value num">{{ counters.confirmed }}</div>
+                <div class="kpi-label">Email confirmed</div>
+                <div class="kpi-hint">Entered the code sent to their email</div>
+            </a>
+        </div>
+        <div class="col-6 col-lg-3">
+            <a class="kpi" href="?status=submitted">
+                <div class="kpi-top"><span class="kpi-chip tone-sky"><i class="ri-profile-line"></i></span><span class="kpi-tag">Step 2</span></div>
+                <div class="kpi-value num">{{ counters.profile_submitted }}</div>
+                <div class="kpi-label">Profile submitted</div>
+                <div class="kpi-hint">{{ counters.council_verified }} verified by the Council</div>
+            </a>
+        </div>
+        <div class="col-6 col-lg-3">
+            <a class="kpi" href="?status=unverified" {% if counters.unverified %}style="border-color:#fde68a"{% endif %}>
+                <div class="kpi-top"><span class="kpi-chip tone-amber"><i class="ri-mail-close-line"></i></span><span class="kpi-tag">Never confirmed</span></div>
+                <div class="kpi-value num">{{ counters.unverified }}</div>
+                <div class="kpi-label">Waiting for email code</div>
+                <div class="kpi-hint">{{ counters.unverified_last_7d }} signed up in the last 7 days</div>
+            </a>
         </div>
     </div>
 
-    <!-- Table Card -->
-    <div class="row gx-3">
-        <div class="col-12">
-            <div class="card shadow-sm border-0">
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead class="table-light">
-                                <tr>
-                                    <th class="px-4 py-3">Applicant Name</th>
-                                    <th class="px-4 py-3">Email</th>
-                                    <th class="px-4 py-3">Role</th>
-                                    <th class="px-4 py-3">Date Joined</th>
-                                    <th class="px-4 py-3">Status</th>
-                                    <th class="px-4 py-3 text-end">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for applicant in applicants %}
-                                <tr>
-                                    <td class="px-4 py-3 fw-bold text-dark">
-                                        {% if applicant.display_name != applicant.email %}{{ applicant.display_name }}{% else %}<span class="text-muted fw-normal">Profile not filled</span>{% endif %}
-                                    </td>
-                                    <td class="px-4 py-3 text-muted">{{ applicant.email }}</td>
-                                    <td class="px-4 py-3">
-                                        {% if not applicant.role %}
-                                            <span class="badge rounded-pill border border-secondary text-secondary bg-white">Not chosen yet</span>
-                                        {% elif applicant.role.name == 'Company Applicant' %}
-                                            <span class="badge rounded-pill border border-info text-info bg-white"><i class="ri-building-line me-1"></i>Company</span>
-                                        {% else %}
-                                            <span class="badge rounded-pill border border-primary text-primary bg-white"><i class="ri-user-line me-1"></i>Individual</span>
-                                        {% endif %}
-                                        {% if applicant.is_legacy %}<span class="badge rounded-pill bg-secondary ms-1">Legacy</span>{% endif %}
-                                    </td>
-                                    <td class="px-4 py-3 text-muted">{{ applicant.date_joined|date:"M d, Y" }}</td>
-                                    <td class="px-4 py-3">
-                                        {% if not applicant.is_email_verified %}
-                                            <span class="badge bg-warning text-dark"><i class="ri-mail-close-line me-1"></i> Waiting for email code</span>
-                                            <div class="small text-muted mt-1">{% if applicant.last_login %}Last login {{ applicant.last_login|date:"M d, H:i" }}{% else %}Never logged in{% endif %}</div>
-                                        {% elif applicant.is_active %}
-                                            <span class="text-success fw-bold d-inline-flex align-items-center"><i class="ri-checkbox-circle-fill me-1"></i> Active</span>
-                                        {% else %}
-                                            <span class="text-danger fw-bold d-inline-flex align-items-center"><i class="ri-close-circle-fill me-1"></i> Inactive</span>
-                                        {% endif %}
-                                    </td>
-                                    <td class="px-4 py-3 text-end">
-                                        <div class="d-flex justify-content-end gap-1 flex-wrap">
-                                        {% if not applicant.is_email_verified %}
-                                            {% if user.is_admin or user.is_evaluator %}
-                                            <form method="post" action="{% url 'users:resend_applicant_otp' applicant.pk %}">
-                                                {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-                                                <button class="btn btn-sm btn-warning fw-bold text-dark"><i class="ri-mail-send-line"></i> Resend code</button>
-                                            </form>
-                                            {% endif %}
-                                            {% if user.is_admin %}
-                                            <form method="post" action="{% url 'users:verify_applicant_email' applicant.pk %}" onsubmit="return confirm('Mark {{ applicant.email }} as verified? Do this only after confirming the email address with the person directly.');">
-                                                {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-                                                <button class="btn btn-sm btn-outline-success fw-bold"><i class="ri-shield-check-line"></i> Verify manually</button>
-                                            </form>
-                                            {% endif %}
-                                        {% elif applicant.is_onboarding_complete %}
-                                        <a href="{% url 'users:staff_registration_detail' applicant.pk %}" class="btn btn-sm btn-outline-primary fw-bold">
-                                            <i class="ri-eye-line"></i> Details
-                                        </a>
-                                        {% else %}
-                                            <span class="small text-muted">Profile not submitted yet</span>
-                                        {% endif %}
-                                        </div>
-                                    </td>
-                                </tr>
-                                {% empty %}
-                                <tr>
-                                    <td colspan="6" class="text-center py-5 text-muted">
-                                        <i class="ri-group-line fs-2 mb-2 d-block opacity-50"></i>
-                                        <p class="mb-0">No applicant users found.</p>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
+    {% if counters.unverified and counters.unverified_last_7d > 10 %}
+    <div class="alert alert-warning d-flex gap-2 align-items-start">
+        <i class="ri-robot-2-line fs-5"></i>
+        <div class="small"><strong>Many sign-ups never confirmed their email.</strong> Accounts that never enter the code, have no profile and use unfamiliar addresses are usually automated sign-ups, not applicants. They cannot do anything in TAMRIS. Registration now blocks most of them; existing ones can be removed safely with the clean-up command (see the deployment notes).</div>
+    </div>
+    {% endif %}
+
+    <div class="panel">
+        <!-- Tabs and search -->
+        <div class="panel-head">
+            <nav class="status-tabs" aria-label="Filter applicants">
+                <a href="{% url 'users:applicant_users_list' %}" class="{% if not status_filter %}active{% endif %}">All <span class="count num">{{ counters.total }}</span></a>
+                <a href="?status=confirmed" class="{% if status_filter == 'confirmed' %}active{% endif %}">Email confirmed <span class="count num">{{ counters.confirmed }}</span></a>
+                <a href="?status=submitted" class="{% if status_filter == 'submitted' %}active{% endif %}">Profile submitted <span class="count num">{{ counters.profile_submitted }}</span></a>
+                <a href="?status=unverified" class="{% if status_filter == 'unverified' %}active{% endif %}">Email not verified <span class="count num">{{ counters.unverified }}</span></a>
+            </nav>
+            <form method="get" class="d-flex gap-2" style="min-width:min(100%,340px)">
+                {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+                <div class="position-relative flex-grow-1">
+                    <i class="ri-search-line position-absolute text-muted" style="left:12px;top:50%;transform:translateY(-50%)"></i>
+                    <input type="text" name="q" value="{{ query|default:'' }}" class="form-control ps-5" placeholder="Search email, name or company" aria-label="Search">
                 </div>
-                
-                {% if applicants.has_other_pages %}
-                <div class="card-footer bg-white py-3 border-top-0">
-                    <nav aria-label="Page navigation">
-                        <ul class="pagination justify-content-center mb-0">
-                            {% if applicants.has_previous %}
-                                <li class="page-item">
-                                    <a class="page-link" href="?page={{ applicants.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" aria-label="Previous">
-                                        <span aria-hidden="true">&laquo;</span>
-                                    </a>
-                                </li>
+                <button class="btn btn-primary" type="submit">Search</button>
+                {% if query %}<a href="?{% if status_filter %}status={{ status_filter }}{% endif %}" class="btn btn-outline-secondary">Clear</a>{% endif %}
+            </form>
+        </div>
+
+        <!-- Table -->
+        <div class="table-responsive">
+            <table class="ent-table">
+                <thead>
+                    <tr>
+                        <th>Applicant</th>
+                        <th>Type</th>
+                        <th>Signed up</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for applicant in applicants %}
+                    <tr>
+                        <td>
+                            <div class="person">
+                                <span class="avatar{% if not applicant.is_email_verified %} muted{% endif %}">{{ applicant.display_name|make_list|first|upper }}</span>
+                                <span class="min-w-0">
+                                    {% if applicant.display_name != applicant.email %}<strong>{{ applicant.display_name }}</strong>{% else %}<strong class="text-muted fw-semibold">No profile yet</strong>{% endif %}
+                                    <span class="sub d-block text-break">{{ applicant.email }}</span>
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            {% if not applicant.role %}<span class="pill tone-slate">Not chosen yet</span>
+                            {% elif applicant.role.name == 'Company Applicant' %}<span class="pill tone-violet"><i class="ri-building-line"></i>Company</span>
+                            {% else %}<span class="pill tone-sky"><i class="ri-user-line"></i>Individual</span>{% endif %}
+                            {% if applicant.is_legacy %}<span class="pill tone-slate">Legacy</span>{% endif %}
+                        </td>
+                        <td class="text-nowrap">{{ applicant.date_joined|date:"d M Y" }}<span class="sub d-block">{{ applicant.date_joined|date:"H:i" }} · {{ applicant.date_joined|timesince }} ago</span></td>
+                        <td>
+                            {% if not applicant.is_email_verified %}
+                                <span class="pill tone-amber"><i class="ri-mail-close-line"></i>Waiting for email code</span>
+                                <span class="sub d-block mt-1">Never confirmed</span>
+                            {% elif not applicant.is_active %}
+                                <span class="pill tone-slate"><i class="ri-forbid-line"></i>Inactive</span>
+                            {% elif applicant.registration_status == 'VERIFIED' and applicant.is_onboarding_complete %}
+                                <span class="pill tone-green"><i class="ri-shield-check-line"></i>Verified, can apply</span>
+                            {% elif applicant.registration_status == 'REJECTED' %}
+                                <span class="pill tone-red"><i class="ri-close-circle-line"></i>Profile returned</span>
+                            {% elif applicant.is_onboarding_complete %}
+                                <span class="pill tone-sky"><i class="ri-time-line"></i>Profile waiting for review</span>
                             {% else %}
-                                <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+                                <span class="pill tone-brand"><i class="ri-edit-line"></i>Filling profile</span>
                             {% endif %}
-
-                            {% for num in applicants.paginator.page_range %}
-                                {% if applicants.number == num %}
-                                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
-                            {% elif num > applicants.number|add:'-3' and num < applicants.number|add:'3' %}
-                                    <li class="page-item"><a class="page-link" href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">{{ num }}</a></li>
+                        </td>
+                        <td>
+                            <div class="row-actions">
+                            {% if not applicant.is_email_verified %}
+                                {% if user.is_admin or user.is_evaluator %}
+                                <form method="post" action="{% url 'users:resend_applicant_otp' applicant.pk %}">
+                                    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button class="row-btn warn" title="Send a new email code"><i class="ri-mail-send-line"></i><span class="d-none d-xl-inline">Resend code</span></button>
+                                </form>
                                 {% endif %}
-                            {% endfor %}
-
-                            {% if applicants.has_next %}
-                                <li class="page-item">
-                                    <a class="page-link" href="?page={{ applicants.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" aria-label="Next">
-                                        <span aria-hidden="true">&raquo;</span>
-                                    </a>
-                                </li>
+                                {% if user.is_admin %}
+                                <form method="post" action="{% url 'users:verify_applicant_email' applicant.pk %}" onsubmit="return confirm('Mark {{ applicant.email|escapejs }} as verified? Do this only after confirming the email address with the person directly.');">
+                                    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button class="row-btn success" title="Verify manually"><i class="ri-shield-check-line"></i><span class="d-none d-xl-inline">Verify manually</span></button>
+                                </form>
+                                {% endif %}
+                            {% elif applicant.is_onboarding_complete %}
+                                <a href="{% url 'users:staff_registration_detail' applicant.pk %}" class="row-btn" title="View profile"><i class="ri-eye-line"></i><span class="d-none d-xl-inline">Details</span></a>
                             {% else %}
-                                <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+                                <span class="sub">Profile not submitted yet</span>
                             {% endif %}
-                        </ul>
-                    </nav>
-                </div>
-                {% endif %}
-            </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5"><div class="empty"><i class="ri-group-line"></i>No applicants match{% if query %} "{{ query }}"{% endif %}.</div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
+
+        {% if applicants.paginator.num_pages > 1 %}
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-3 border-top">
+            <span class="hint">Showing {{ applicants.start_index }}–{{ applicants.end_index }} of {{ applicants.paginator.count }}</span>
+            <ul class="pagination pagination-sm mb-0">
+                {% if applicants.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ applicants.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" aria-label="Previous"><i class="ri-arrow-left-s-line"></i></a></li>
+                {% endif %}
+                {% for num in applicants.paginator.page_range %}
+                    {% if num == 1 or num == applicants.paginator.num_pages or num >= applicants.number|add:-2 and num <= applicants.number|add:2 %}
+                    <li class="page-item {% if num == applicants.number %}active{% endif %}"><a class="page-link" href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">{{ num }}</a></li>
+                    {% elif num == applicants.number|add:-3 or num == applicants.number|add:3 %}
+                    <li class="page-item disabled"><span class="page-link">…</span></li>
+                    {% endif %}
+                {% endfor %}
+                {% if applicants.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ applicants.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" aria-label="Next"><i class="ri-arrow-right-s-line"></i></a></li>
+                {% endif %}
+            </ul>
+        </div>
+        {% endif %}
     </div>
 </div>
 {% endblock %}
