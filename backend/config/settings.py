@@ -176,7 +176,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Africa/Dar_es_Salaam'  # EAT, UTC+3: dates, reports and month boundaries follow Tanzanian time
 
 USE_I18N = True
 
