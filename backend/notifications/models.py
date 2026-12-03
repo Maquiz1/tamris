@@ -24,7 +24,7 @@ class EmailLog(models.Model):
 
     @property
     def kind_label(self):
-        return kinds.label(self.kind)
+        return kinds.short_label(self.kind)
 
 
 class SmsLog(models.Model):
@@ -49,7 +49,7 @@ class SmsLog(models.Model):
 
     @property
     def kind_label(self):
-        return kinds.label(self.kind)
+        return kinds.short_label(self.kind)
 
 
 class NotificationSwitch(models.Model):

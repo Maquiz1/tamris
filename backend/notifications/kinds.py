@@ -7,6 +7,7 @@ sms:       this kind can also go out as an SMS (to applicants with a phone numbe
 summary:   a reminder or summary rather than a step in someone's work; people who switch
            off "reminders and summaries" stop getting these but still get their work emails.
 """
+import re
 from dataclasses import dataclass
 
 
@@ -71,3 +72,9 @@ def get(key):
 def label(key):
     kind = BY_KEY.get(key)
     return kind.label if kind else (key or 'Other').replace('_', ' ').capitalize()
+
+
+def short_label(key):
+    """The label without its explanation in brackets, for log tables and filters:
+    'Monthly summary (1st of each month)' -> 'Monthly summary'."""
+    return re.sub(r'\s*\(.*\)\s*$', '', label(key))

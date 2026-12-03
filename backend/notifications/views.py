@@ -51,7 +51,7 @@ def _log_page(request, model, template, search_fields):
     return render(request, template, {
         'page': page, 'status': status, 'kind': kind, 'query': query, 'querystring': params.urlencode(),
         'recent': recent, 'recent_total': sum(recent.values()),
-        'kind_choices': sorted(((k, kinds.label(k)) for k in used_kinds), key=lambda x: x[1]),
+        'kind_choices': sorted(((k, kinds.short_label(k)) for k in used_kinds), key=lambda x: x[1]),
         'status_choices': model.STATUS_CHOICES,
         'sms_backend': sms_provider.backend(), 'sms_provider': sms_provider.provider_name(),
     })

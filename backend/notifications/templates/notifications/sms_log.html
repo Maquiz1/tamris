@@ -19,16 +19,16 @@
     <div class="panel">
         {% include 'notifications/_log_filters.html' with search_placeholder='Phone number or text' %}
         <div class="table-responsive">
-            <table class="ent-table">
+            <table class="ent-table log-table">
                 <thead><tr><th>When</th><th>To</th><th>Message</th><th>Type</th><th>Result</th></tr></thead>
                 <tbody>
                 {% for s in page %}
                 <tr>
-                    <td class="text-nowrap">{{ s.created_at|date:"d M Y" }}<span class="sub d-block">{{ s.created_at|date:"H:i" }}</span></td>
-                    <td class="text-nowrap">{% if s.user %}<strong>{{ s.user.greeting_name }}</strong><span class="sub d-block">{{ s.phone }}</span>{% else %}{{ s.phone }}{% endif %}</td>
-                    <td style="min-width:260px">{{ s.message }}<span class="sub d-block">{{ s.message|length }} characters</span></td>
-                    <td><span class="pill tone-slate">{{ s.kind_label }}</span></td>
-                    <td style="min-width:160px">
+                    <td class="col-when" data-label="When">{{ s.created_at|date:"d M Y" }}<span class="sub d-block">{{ s.created_at|date:"H:i" }}</span></td>
+                    <td class="col-to" data-label="To">{% if s.user %}<strong>{{ s.user.greeting_name }}</strong><span class="sub d-block addr">{{ s.phone }}</span>{% else %}<span class="addr">{{ s.phone }}</span>{% endif %}</td>
+                    <td class="col-text" data-label="Message">{{ s.message }}<span class="sub d-block">{{ s.message|length }} characters</span></td>
+                    <td class="col-type" data-label="Type"><span class="pill tone-slate" title="{{ s.kind_label }}">{{ s.kind_label }}</span></td>
+                    <td class="col-result" data-label="Result">
                         {% if s.status == 'sent' %}<span class="pill tone-green"><i class="ri-check-line"></i>{% if s.provider == 'console' %}Logged only{% else %}Sent{% endif %}</span>
                         {% elif s.status == 'failed' %}<span class="pill tone-red"><i class="ri-close-line"></i>Failed</span>
                         {% elif s.status == 'sending' %}<span class="pill tone-sky">Sending</span>
