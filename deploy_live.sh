@@ -55,15 +55,17 @@ docker compose run --rm web python manage.py migrate --plan
 echo "Running database migrations..."
 docker compose run --rm web python manage.py migrate --noinput
 
+# Static files are collected BEFORE the switch: the app lists them when it starts,
+# so files added after it starts are not found until the next restart.
+echo "Collecting static files..."
+docker compose run --rm web python manage.py collectstatic --noinput
+
 # 4. Switch --------------------------------------------------------------------
 echo "Switching to the new code..."
 docker compose up -d
 
 echo "Storing numbers for anything the old code changed during the switch..."
 docker compose exec -T web python manage.py store_existing_numbers
-
-echo "Collecting static files..."
-docker compose exec -T web python manage.py collectstatic --noinput
 
 echo "Seeding roles and fees (existing values are kept)..."
 docker compose exec -T web python manage.py seed_roles

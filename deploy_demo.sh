@@ -37,12 +37,16 @@ $COMPOSE run --rm web-demo python manage.py migrate --plan
 echo "Running database migrations..."
 $COMPOSE run --rm web-demo python manage.py migrate --noinput
 
+# Static files are collected BEFORE the switch: the app lists them when it starts,
+# so files added after it starts are not found until the next restart.
+echo "Collecting static files..."
+$COMPOSE run --rm web-demo python manage.py collectstatic --noinput
+
 # 4. Switch -------------------------------------------------------------------
 echo "Switching to the new code..."
 $COMPOSE up -d
 
 $COMPOSE exec -T web-demo python manage.py store_existing_numbers
-$COMPOSE exec -T web-demo python manage.py collectstatic --noinput
 $COMPOSE exec -T web-demo python manage.py seed_roles
 $COMPOSE exec -T web-demo python manage.py seed_fees
 
