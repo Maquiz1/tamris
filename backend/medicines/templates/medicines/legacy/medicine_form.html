@@ -4,10 +4,10 @@
 <div class="app-body">
     {% url 'medicines:legacy_dashboard' as back %}
     {% if instance %}
-        {% include 'medicines/registrar/_page_header.html' with icon="ri-capsule-line" heading="Correct legacy record" subheading=instance.medicine_name back_url=back %}
+        {% include 'medicines/registrar/_page_header.html' with chip="Paper records" icon="ri-capsule-line" heading="Correct legacy record" subheading=instance.medicine_name back_url=back %}
         {% if instance.legacy_return_reason and instance.legacy_verification_status == 'RETURNED' %}<div class="alert alert-warning">Returned by the Registrar: {{ instance.legacy_return_reason }}</div>{% endif %}
     {% else %}
-        {% include 'medicines/registrar/_page_header.html' with icon="ri-capsule-line" heading="New Medicine from Paper Records" subheading="Enter the details exactly as printed on the paper certificate. Do not recalculate dates." back_url=back %}
+        {% include 'medicines/registrar/_page_header.html' with chip="Paper records" icon="ri-capsule-line" heading="New Medicine from Paper Records" subheading="Enter the details exactly as printed on the paper certificate. Do not recalculate dates." back_url=back %}
     {% endif %}
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}

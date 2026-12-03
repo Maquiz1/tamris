@@ -8,7 +8,7 @@
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
                 <a href="{% url 'users:staff_registration_list' %}" class="text-decoration-none text-muted mb-2 d-block">
-                    <i class="bi bi-arrow-left me-1"></i> Back to List
+                    <i class="ri-arrow-left-line me-1"></i> Back to List
                 </a>
                 <h2>Registration Details</h2>
                 <p class="text-muted mb-0">Reviewing {{ application.role.name }} Registration</p>
@@ -31,7 +31,7 @@
     <div class="col-md-5 mb-4">
         <div class="card shadow-sm border-0 mb-4">
             <div class="card-header bg-white border-bottom fw-bold py-3">
-                <i class="bi bi-person-lines-fill me-2 text-primary"></i> Identification Details
+                <i class="ri-user-follow-fill me-2 text-primary"></i> Identification Details
             </div>
             <ul class="list-group list-group-flush">
                 <li class="list-group-item py-3">
@@ -154,13 +154,13 @@
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="overall_decision" id="decision_verify" value="VERIFIED" checked onchange="toggleRemarksRequirement()">
                                 <label class="form-check-label text-success fw-bold text-decoration-none" for="decision_verify">
-                                    <i class="bi bi-patch-check-fill me-1"></i> Approve & Verify Registration
+                                    <i class="ri-verified-badge-fill me-1"></i> Approve & Verify Registration
                                 </label>
                             </div>
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="overall_decision" id="decision_reject" value="REJECTED" onchange="toggleRemarksRequirement()">
                                 <label class="form-check-label text-danger fw-bold text-decoration-none" for="decision_reject">
-                                    <i class="bi bi-x-circle-fill me-1"></i> Reject / Query Registration
+                                    <i class="ri-close-circle-fill me-1"></i> Reject / Query Registration
                                 </label>
                             </div>
                         </div>
@@ -172,7 +172,7 @@
                     </div>
 
                     <button type="submit" class="btn btn-primary w-100 fw-bold py-2">
-                        <i class="bi bi-send-check me-2"></i> Submit Final Decision
+                        <i class="ri-mail-check-line me-2"></i> Submit Final Decision
                     </button>
                 </div>
             </div>
@@ -180,7 +180,7 @@
         <!-- Remarks Display -->
         <div class="card shadow-sm border-0 border-top border-info border-4 mb-4">
             <div class="card-body">
-                <h6 class="card-title fw-bold"><i class="bi bi-chat-left-text-fill me-2"></i> Overall Remarks / Feedback</h6>
+                <h6 class="card-title fw-bold"><i class="ri-chat-1-fill me-2"></i> Overall Remarks / Feedback</h6>
                 <hr>
                 <p class="mb-0">{{ application.review_remarks|default:application.rejection_reason|linebreaksbr }}</p>
             </div>
@@ -192,7 +192,7 @@
     <div class="col-md-7 mb-4">
         <div class="card shadow-sm border-0 h-100">
             <div class="card-header bg-white border-bottom fw-bold py-3">
-                <i class="bi bi-file-earmark-pdf-fill me-2 text-danger"></i> Uploaded Documents
+                <i class="ri-file-pdf-2-fill me-2 text-danger"></i> Uploaded Documents
             </div>
             <div class="card-body p-4">
                 <div class="row g-4">
@@ -203,7 +203,7 @@
                         <div class="col-12">
                             <div class="p-3 border rounded bg-light d-flex justify-content-between align-items-center">
                                 <div class="d-flex align-items-center">
-                                    <i class="bi bi-person-badge fs-2 text-secondary me-3"></i>
+                                    <i class="ri-profile-line fs-2 text-secondary me-3"></i>
                                     <div>
                                         <h6 class="fw-bold mb-1">NIDA Card</h6>
                                         <span id="badge_nida_copy" class="badge bg-secondary">Pending Evaluation</span>
@@ -211,9 +211,9 @@
                                 </div>
                                 {% if docs.nida_copy %}
                                     {% if application.registration_status == 'PENDING' %}
-                                        <button type="button" class="btn btn-outline-primary fw-bold" onclick="viewAndEvaluate('nida_copy', 'NIDA Card', '{{ docs.nida_copy.file.url }}')"><i class="bi bi-box-arrow-up-right me-1"></i> Open & Evaluate</button>
+                                        <button type="button" class="btn btn-outline-primary fw-bold" onclick="viewAndEvaluate('nida_copy', 'NIDA Card', '{{ docs.nida_copy.file.url }}')"><i class="ri-external-link-line me-1"></i> Open & Evaluate</button>
                                     {% else %}
-                                        <button type="button" class="btn btn-outline-secondary" onclick="viewOnly('NIDA Card', '{{ docs.nida_copy.file.url }}')"><i class="bi bi-eye"></i> View</button>
+                                        <button type="button" class="btn btn-outline-secondary" onclick="viewOnly('NIDA Card', '{{ docs.nida_copy.file.url }}')"><i class="ri-eye-line"></i> View</button>
                                     {% endif %}
                                 {% else %}
                                     <span class="badge bg-danger">Missing</span>
@@ -225,7 +225,7 @@
                         <div class="col-12">
                             <div class="p-3 border rounded bg-light d-flex justify-content-between align-items-center">
                                 <div class="d-flex align-items-center">
-                                    <i class="bi bi-camera fs-2 text-secondary me-3"></i>
+                                    <i class="ri-camera-line fs-2 text-secondary me-3"></i>
                                     <div>
                                         <h6 class="fw-bold mb-1">Passport Photo</h6>
                                         <span id="badge_passport_photo" class="badge bg-secondary">Pending Evaluation</span>
@@ -233,9 +233,9 @@
                                 </div>
                                 {% if docs.passport_photo %}
                                     {% if application.registration_status == 'PENDING' %}
-                                        <button type="button" class="btn btn-outline-primary fw-bold" onclick="viewAndEvaluate('passport_photo', 'Passport Photo', '{{ docs.passport_photo.file.url }}')"><i class="bi bi-box-arrow-up-right me-1"></i> Open & Evaluate</button>
+                                        <button type="button" class="btn btn-outline-primary fw-bold" onclick="viewAndEvaluate('passport_photo', 'Passport Photo', '{{ docs.passport_photo.file.url }}')"><i class="ri-external-link-line me-1"></i> Open & Evaluate</button>
                                     {% else %}
-                                        <button type="button" class="btn btn-outline-secondary" onclick="viewOnly('Passport Photo', '{{ docs.passport_photo.file.url }}')"><i class="bi bi-eye"></i> View</button>
+                                        <button type="button" class="btn btn-outline-secondary" onclick="viewOnly('Passport Photo', '{{ docs.passport_photo.file.url }}')"><i class="ri-eye-line"></i> View</button>
                                     {% endif %}
                                 {% else %}
                                     <span class="badge bg-danger">Missing</span>
@@ -247,7 +247,7 @@
                         <div class="col-12">
                             <div class="p-3 border rounded bg-light d-flex justify-content-between align-items-center">
                                 <div class="d-flex align-items-center">
-                                    <i class="bi bi-award fs-2 text-secondary me-3"></i>
+                                    <i class="ri-award-line fs-2 text-secondary me-3"></i>
                                     <div>
                                         <h6 class="fw-bold mb-1">TAHPC Certificate</h6>
                                         <span id="badge_tahpc_certificate" class="badge bg-secondary">Pending Evaluation</span>
@@ -255,9 +255,9 @@
                                 </div>
                                 {% if docs.tahpc_certificate %}
                                     {% if application.registration_status == 'PENDING' %}
-                                        <button type="button" class="btn btn-outline-primary fw-bold" onclick="viewAndEvaluate('tahpc_certificate', 'TAHPC Certificate', '{{ docs.tahpc_certificate.file.url }}')"><i class="bi bi-box-arrow-up-right me-1"></i> Open & Evaluate</button>
+                                        <button type="button" class="btn btn-outline-primary fw-bold" onclick="viewAndEvaluate('tahpc_certificate', 'TAHPC Certificate', '{{ docs.tahpc_certificate.file.url }}')"><i class="ri-external-link-line me-1"></i> Open & Evaluate</button>
                                     {% else %}
-                                        <button type="button" class="btn btn-outline-secondary" onclick="viewOnly('TAHPC Certificate', '{{ docs.tahpc_certificate.file.url }}')"><i class="bi bi-eye"></i> View</button>
+                                        <button type="button" class="btn btn-outline-secondary" onclick="viewOnly('TAHPC Certificate', '{{ docs.tahpc_certificate.file.url }}')"><i class="ri-eye-line"></i> View</button>
                                     {% endif %}
                                 {% else %}
                                     <span class="badge bg-danger">Missing</span>
@@ -269,7 +269,7 @@
                         <div class="col-12">
                             <div class="p-3 border rounded bg-light d-flex justify-content-between align-items-center">
                                 <div class="d-flex align-items-center">
-                                    <i class="bi bi-receipt fs-2 text-secondary me-3"></i>
+                                    <i class="ri-receipt-line fs-2 text-secondary me-3"></i>
                                     <div>
                                         <h6 class="fw-bold mb-1">TIN Certificate</h6>
                                         <span id="badge_tin_certificate" class="badge bg-secondary">Pending Evaluation</span>
@@ -277,9 +277,9 @@
                                 </div>
                                 {% if docs.tin_certificate %}
                                     {% if application.registration_status == 'PENDING' %}
-                                        <button type="button" class="btn btn-outline-primary fw-bold" onclick="viewAndEvaluate('tin_certificate', 'TIN Certificate', '{{ docs.tin_certificate.file.url }}')"><i class="bi bi-box-arrow-up-right me-1"></i> Open & Evaluate</button>
+                                        <button type="button" class="btn btn-outline-primary fw-bold" onclick="viewAndEvaluate('tin_certificate', 'TIN Certificate', '{{ docs.tin_certificate.file.url }}')"><i class="ri-external-link-line me-1"></i> Open & Evaluate</button>
                                     {% else %}
-                                        <button type="button" class="btn btn-outline-secondary" onclick="viewOnly('TIN Certificate', '{{ docs.tin_certificate.file.url }}')"><i class="bi bi-eye"></i> View</button>
+                                        <button type="button" class="btn btn-outline-secondary" onclick="viewOnly('TIN Certificate', '{{ docs.tin_certificate.file.url }}')"><i class="ri-eye-line"></i> View</button>
                                     {% endif %}
                                 {% else %}
                                     <span class="badge bg-danger">Missing</span>
@@ -294,7 +294,7 @@
                         <div class="col-12">
                             <div class="p-3 border rounded bg-light d-flex justify-content-between align-items-center">
                                 <div class="d-flex align-items-center">
-                                    <i class="bi bi-building fs-2 text-secondary me-3"></i>
+                                    <i class="ri-building-line fs-2 text-secondary me-3"></i>
                                     <div>
                                         <h6 class="fw-bold mb-1">BRELA Certificate</h6>
                                         <span id="badge_brela_certificate" class="badge bg-secondary">Pending Evaluation</span>
@@ -302,9 +302,9 @@
                                 </div>
                                 {% if docs.brela_certificate %}
                                     {% if application.registration_status == 'PENDING' %}
-                                        <button type="button" class="btn btn-outline-primary fw-bold" onclick="viewAndEvaluate('brela_certificate', 'BRELA Certificate', '{{ docs.brela_certificate.file.url }}')"><i class="bi bi-box-arrow-up-right me-1"></i> Open & Evaluate</button>
+                                        <button type="button" class="btn btn-outline-primary fw-bold" onclick="viewAndEvaluate('brela_certificate', 'BRELA Certificate', '{{ docs.brela_certificate.file.url }}')"><i class="ri-external-link-line me-1"></i> Open & Evaluate</button>
                                     {% else %}
-                                        <button type="button" class="btn btn-outline-secondary" onclick="viewOnly('BRELA Certificate', '{{ docs.brela_certificate.file.url }}')"><i class="bi bi-eye"></i> View</button>
+                                        <button type="button" class="btn btn-outline-secondary" onclick="viewOnly('BRELA Certificate', '{{ docs.brela_certificate.file.url }}')"><i class="ri-eye-line"></i> View</button>
                                     {% endif %}
                                 {% else %}
                                     <span class="badge bg-danger">Missing</span>
@@ -316,7 +316,7 @@
                         <div class="col-12">
                             <div class="p-3 border rounded bg-light d-flex justify-content-between align-items-center">
                                 <div class="d-flex align-items-center">
-                                    <i class="bi bi-receipt fs-2 text-secondary me-3"></i>
+                                    <i class="ri-receipt-line fs-2 text-secondary me-3"></i>
                                     <div>
                                         <h6 class="fw-bold mb-1">TIN Certificate</h6>
                                         <span id="badge_tin_certificate" class="badge bg-secondary">Pending Evaluation</span>
@@ -324,9 +324,9 @@
                                 </div>
                                 {% if docs.tin_certificate %}
                                     {% if application.registration_status == 'PENDING' %}
-                                        <button type="button" class="btn btn-outline-primary fw-bold" onclick="viewAndEvaluate('tin_certificate', 'TIN Certificate', '{{ docs.tin_certificate.file.url }}')"><i class="bi bi-box-arrow-up-right me-1"></i> Open & Evaluate</button>
+                                        <button type="button" class="btn btn-outline-primary fw-bold" onclick="viewAndEvaluate('tin_certificate', 'TIN Certificate', '{{ docs.tin_certificate.file.url }}')"><i class="ri-external-link-line me-1"></i> Open & Evaluate</button>
                                     {% else %}
-                                        <button type="button" class="btn btn-outline-secondary" onclick="viewOnly('TIN Certificate', '{{ docs.tin_certificate.file.url }}')"><i class="bi bi-eye"></i> View</button>
+                                        <button type="button" class="btn btn-outline-secondary" onclick="viewOnly('TIN Certificate', '{{ docs.tin_certificate.file.url }}')"><i class="ri-eye-line"></i> View</button>
                                     {% endif %}
                                 {% else %}
                                     <span class="badge bg-danger">Missing</span>
@@ -338,7 +338,7 @@
                         <div class="col-12">
                             <div class="p-3 border rounded bg-light d-flex justify-content-between align-items-center">
                                 <div class="d-flex align-items-center">
-                                    <i class="bi bi-shop fs-2 text-secondary me-3"></i>
+                                    <i class="ri-store-2-line fs-2 text-secondary me-3"></i>
                                     <div>
                                         <h6 class="fw-bold mb-1">Business License</h6>
                                         <span id="badge_business_license" class="badge bg-secondary">Pending Evaluation</span>
@@ -346,9 +346,9 @@
                                 </div>
                                 {% if docs.business_license %}
                                     {% if application.registration_status == 'PENDING' %}
-                                        <button type="button" class="btn btn-outline-primary fw-bold" onclick="viewAndEvaluate('business_license', 'Business License', '{{ docs.business_license.file.url }}')"><i class="bi bi-box-arrow-up-right me-1"></i> Open & Evaluate</button>
+                                        <button type="button" class="btn btn-outline-primary fw-bold" onclick="viewAndEvaluate('business_license', 'Business License', '{{ docs.business_license.file.url }}')"><i class="ri-external-link-line me-1"></i> Open & Evaluate</button>
                                     {% else %}
-                                        <button type="button" class="btn btn-outline-secondary" onclick="viewOnly('Business License', '{{ docs.business_license.file.url }}')"><i class="bi bi-eye"></i> View</button>
+                                        <button type="button" class="btn btn-outline-secondary" onclick="viewOnly('Business License', '{{ docs.business_license.file.url }}')"><i class="ri-eye-line"></i> View</button>
                                     {% endif %}
                                 {% else %}
                                     <span class="badge bg-danger">Missing</span>
@@ -360,7 +360,7 @@
                         <div class="col-12">
                             <div class="p-3 border rounded bg-light d-flex justify-content-between align-items-center">
                                 <div class="d-flex align-items-center">
-                                    <i class="bi bi-award fs-2 text-secondary me-3"></i>
+                                    <i class="ri-award-line fs-2 text-secondary me-3"></i>
                                     <div>
                                         <h6 class="fw-bold mb-1">TAHPC Certificate</h6>
                                         <span id="badge_tahpc_certificate" class="badge bg-secondary">Pending Evaluation</span>
@@ -368,9 +368,9 @@
                                 </div>
                                 {% if docs.tahpc_certificate %}
                                     {% if application.registration_status == 'PENDING' %}
-                                        <button type="button" class="btn btn-outline-primary fw-bold" onclick="viewAndEvaluate('tahpc_certificate', 'TAHPC Certificate', '{{ docs.tahpc_certificate.file.url }}')"><i class="bi bi-box-arrow-up-right me-1"></i> Open & Evaluate</button>
+                                        <button type="button" class="btn btn-outline-primary fw-bold" onclick="viewAndEvaluate('tahpc_certificate', 'TAHPC Certificate', '{{ docs.tahpc_certificate.file.url }}')"><i class="ri-external-link-line me-1"></i> Open & Evaluate</button>
                                     {% else %}
-                                        <button type="button" class="btn btn-outline-secondary" onclick="viewOnly('TAHPC Certificate', '{{ docs.tahpc_certificate.file.url }}')"><i class="bi bi-eye"></i> View</button>
+                                        <button type="button" class="btn btn-outline-secondary" onclick="viewOnly('TAHPC Certificate', '{{ docs.tahpc_certificate.file.url }}')"><i class="ri-eye-line"></i> View</button>
                                     {% endif %}
                                 {% else %}
                                     <span class="badge bg-danger">Missing</span>
@@ -382,7 +382,7 @@
                         <div class="col-12">
                             <div class="p-3 border rounded bg-light d-flex justify-content-between align-items-center">
                                 <div class="d-flex align-items-center">
-                                    <i class="bi bi-person-badge fs-2 text-secondary me-3"></i>
+                                    <i class="ri-profile-line fs-2 text-secondary me-3"></i>
                                     <div>
                                         <h6 class="fw-bold mb-1">Representative NIDA</h6>
                                         <span id="badge_representative_nida" class="badge bg-secondary">Pending Evaluation</span>
@@ -390,9 +390,9 @@
                                 </div>
                                 {% if docs.representative_nida %}
                                     {% if application.registration_status == 'PENDING' %}
-                                        <button type="button" class="btn btn-outline-primary fw-bold" onclick="viewAndEvaluate('representative_nida', 'Representative NIDA', '{{ docs.representative_nida.file.url }}')"><i class="bi bi-box-arrow-up-right me-1"></i> Open & Evaluate</button>
+                                        <button type="button" class="btn btn-outline-primary fw-bold" onclick="viewAndEvaluate('representative_nida', 'Representative NIDA', '{{ docs.representative_nida.file.url }}')"><i class="ri-external-link-line me-1"></i> Open & Evaluate</button>
                                     {% else %}
-                                        <button type="button" class="btn btn-outline-secondary" onclick="viewOnly('Representative NIDA', '{{ docs.representative_nida.file.url }}')"><i class="bi bi-eye"></i> View</button>
+                                        <button type="button" class="btn btn-outline-secondary" onclick="viewOnly('Representative NIDA', '{{ docs.representative_nida.file.url }}')"><i class="ri-eye-line"></i> View</button>
                                     {% endif %}
                                 {% else %}
                                     <span class="badge bg-danger">Missing</span>
@@ -404,7 +404,7 @@
                         <div class="col-12">
                             <div class="p-3 border rounded bg-light d-flex justify-content-between align-items-center">
                                 <div class="d-flex align-items-center">
-                                    <i class="bi bi-camera fs-2 text-secondary me-3"></i>
+                                    <i class="ri-camera-line fs-2 text-secondary me-3"></i>
                                     <div>
                                         <h6 class="fw-bold mb-1">Representative ID/Passport</h6>
                                         <span id="badge_representative_id_image" class="badge bg-secondary">Pending Evaluation</span>
@@ -412,9 +412,9 @@
                                 </div>
                                 {% if docs.representative_id_image %}
                                     {% if application.registration_status == 'PENDING' %}
-                                        <button type="button" class="btn btn-outline-primary fw-bold" onclick="viewAndEvaluate('representative_id_image', 'Representative ID/Passport', '{{ docs.representative_id_image.file.url }}')"><i class="bi bi-box-arrow-up-right me-1"></i> Open & Evaluate</button>
+                                        <button type="button" class="btn btn-outline-primary fw-bold" onclick="viewAndEvaluate('representative_id_image', 'Representative ID/Passport', '{{ docs.representative_id_image.file.url }}')"><i class="ri-external-link-line me-1"></i> Open & Evaluate</button>
                                     {% else %}
-                                        <button type="button" class="btn btn-outline-secondary" onclick="viewOnly('Representative ID/Passport', '{{ docs.representative_id_image.file.url }}')"><i class="bi bi-eye"></i> View</button>
+                                        <button type="button" class="btn btn-outline-secondary" onclick="viewOnly('Representative ID/Passport', '{{ docs.representative_id_image.file.url }}')"><i class="ri-eye-line"></i> View</button>
                                     {% endif %}
                                 {% else %}
                                     <span class="badge bg-danger">Missing</span>
@@ -438,7 +438,7 @@
         <div class="modal-content">
             <div class="modal-header bg-light">
                 <h5 class="modal-title fw-bold" id="documentModalLabel">
-                    <i class="bi bi-file-earmark-text me-2"></i> Document Viewer - <span id="modalDocTitle"></span>
+                    <i class="ri-file-text-line me-2"></i> Document Viewer - <span id="modalDocTitle"></span>
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -451,7 +451,7 @@
                 <!-- Right side: evaluation form -->
                 {% if application.registration_status == 'PENDING' %}
                 <div class="bg-light p-4" id="modalEvaluationPanel" style="width: 350px; overflow-y: auto; border-left: 1px solid #dee2e6; flex-shrink: 0;">
-                    <h6 class="fw-bold mb-3"><i class="bi bi-clipboard-check me-2"></i> Evaluate this document</h6>
+                    <h6 class="fw-bold mb-3"><i class="ri-clipboard-line me-2"></i> Evaluate this document</h6>
                     <input type="hidden" id="modalDocKey" value="">
                     
                     <div class="mb-3 p-3 bg-white border rounded">
@@ -472,7 +472,7 @@
                     
                     <div class="d-grid mt-4">
                         <button type="button" class="btn btn-primary fw-bold" onclick="saveDocumentEvaluation()">
-                            <i class="bi bi-save me-1"></i> Save Evaluation
+                            <i class="ri-save-line me-1"></i> Save Evaluation
                         </button>
                     </div>
                 </div>

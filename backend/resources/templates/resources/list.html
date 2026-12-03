@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Resources - TAMRIS{% endblock %}
+
+{% block content %}
+<div class="app-body">
+
+    <div class="ent-hero">
+        <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 align-items-lg-end">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-3"><span class="hero-chip"><i class="ri-folder-open-line"></i>Resources</span></div>
+                <h1>Forms, guidelines and manuals</h1>
+                <div class="hero-sub mt-1">Documents you need for listing and registering traditional medicines, and for using TAMRIS. Open them here or download them.</div>
+            </div>
+            <div class="page-tools">
+                <span class="hero-stat"><strong class="num">{{ total }}</strong><span>document{{ total|pluralize }}</span></span>
+                {% if can_manage %}<a href="{% url 'resources:create' %}" class="btn btn-hero btn-hero-primary"><i class="ri-upload-2-line me-1"></i>Add a document</a>{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="panel mb-3">
+        <div class="panel-head">
+            <nav class="status-tabs" aria-label="Categories">
+                <a href="{% url 'resources:list' %}{% if query %}?q={{ query|urlencode }}{% endif %}" class="{% if not category %}active{% endif %}">All <span class="count num">{{ total }}</span></a>
+                {% for key, label, n in tabs %}
+                <a href="?category={{ key }}{% if query %}&q={{ query|urlencode }}{% endif %}" class="{% if category == key %}active{% endif %}">{{ label }} <span class="count num">{{ n }}</span></a>
+                {% endfor %}
+            </nav>
+            <form method="get" class="d-flex gap-2" style="min-width:min(100%,320px)">
+                {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+                <div class="position-relative flex-grow-1">
+                    <i class="ri-search-line position-absolute text-muted" style="left:12px;top:50%;transform:translateY(-50%)"></i>
+                    <input type="text" name="q" value="{{ query }}" class="form-control ps-5" placeholder="Search documents" aria-label="Search documents">
+                </div>
+                <button class="btn btn-primary" type="submit">Search</button>
+            </form>
+        </div>
+    </div>
+
+    {% for group in groups %}
+    <h2 class="section-title mt-4 mb-2">{{ group.label }}</h2>
+    <div class="row g-3">
+        {% for r in group.items %}
+        <div class="col-md-6 col-xxl-4">
+            <div class="res-card{% if not r.is_published %} is-draft{% endif %}">
+                <span class="res-icon ext-{{ r.extension }}"><i class="{{ r.icon }}"></i></span>
+                <div class="min-w-0 flex-grow-1">
+                    <div class="res-title">{{ r.title }}</div>
+                    {% if r.description %}<div class="res-desc">{{ r.description|linebreaksbr }}</div>{% endif %}
+                    <div class="res-meta">
+                        <span class="text-uppercase">{{ r.extension }}</span>{% if r.file_size %} · {{ r.file_size|filesizeformat }}{% endif %} · Updated {{ r.updated_at|date:"d M Y" }}
+                        {% if can_manage %}
+                            {% if r.audience == 'staff' %}<span class="pill tone-violet ms-1">Staff only</span>{% elif r.audience == 'applicants' %}<span class="pill tone-sky ms-1">Applicants</span>{% endif %}
+                            {% if not r.is_published %}<span class="pill tone-amber ms-1">Not published</span>{% endif %}
+                            <span class="ms-1">· {{ r.download_count|intcomma }} download{{ r.download_count|pluralize }}</span>
+                        {% elif r.audience == 'staff' %}<span class="pill tone-violet ms-1">Internal</span>{% endif %}
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        {% if r.is_pdf %}<a href="{% url 'resources:view' r.pk %}" target="_blank" rel="noopener" class="row-btn"><i class="ri-eye-line"></i>Open</a>{% endif %}
+                        <a href="{% url 'resources:download' r.pk %}" class="row-btn success"><i class="ri-download-2-line"></i>Download</a>
+                        {% if can_manage %}
+                        <a href="{% url 'resources:update' r.pk %}" class="row-btn" title="Edit" aria-label="Edit {{ r.title }}"><i class="ri-edit-line"></i></a>
+                        <form method="post" action="{% url 'resources:delete' r.pk %}" onsubmit="return confirm('Delete {{ r.title|escapejs }}? People will no longer be able to download it.');">
+                            {% csrf_token %}<button class="row-btn danger" title="Delete" aria-label="Delete {{ r.title }}"><i class="ri-delete-bin-line"></i></button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% empty %}
+    <div class="panel">
+        <div class="empty">
+            <i class="ri-folder-open-line"></i>
+            {% if query or category %}No documents match your search.
+            {% elif can_manage %}No documents yet. Add the application forms, guidelines and user manuals people need.
+            <div class="mt-3"><a href="{% url 'resources:create' %}" class="btn btn-primary"><i class="ri-upload-2-line me-1"></i>Add a document</a></div>
+            {% else %}No documents have been shared yet. Please check again later.{% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -3,7 +3,7 @@
 {% block content %}
 <div class="app-body">
     {% if user.is_registrar %}{% url 'medicines:legacy_verification_list' as back %}{% else %}{% url 'medicines:legacy_dashboard' as back %}{% endif %}
-    {% include 'medicines/registrar/_page_header.html' with icon="ri-archive-drawer-line" heading=application.medicine_name subheading="Legacy record entered from paper" back_url=back %}
+    {% include 'medicines/registrar/_page_header.html' with chip="Registrar" icon="ri-archive-drawer-line" heading=application.medicine_name subheading="Legacy record entered from paper" back_url=back %}
     {% if application.is_void %}
         <div class="alert alert-secondary">This record is void. Reason: {{ application.void_reason }}</div>
     {% elif application.legacy_verification_status == 'RETURNED' %}

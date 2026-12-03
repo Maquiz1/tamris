@@ -1,26 +1,12 @@
 {% extends 'base.html' %}
 {% load crispy_forms_tags %}
 
-{% block title %}Ukaguzi Dashboard - TAMRIS{% endblock %}
+{% block title %}Inspections - TAMRIS{% endblock %}
 
 {% block content %}
 <div class="app-body">
     
-    <!-- Title / Actions Header -->
-    <div class="row gx-3 mb-3">
-        <div class="col-12">
-            <div class="card shadow-sm border-0">
-                <div class="card-body p-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
-                    <div>
-                        <h3 class="fw-bold mb-0 mt-1 d-inline-flex align-items-center text-danger">
-                            <i class="ri-calendar-check-line me-2"></i> Ukaguzi Dashboard (Inspection)
-                        </h3>
-                        <p class="text-muted small mb-0 mt-1">Manage inspection schedules and review GMP compliance reports for Category II medicines.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    {% include 'partials/page_hero.html' with heading="Inspections" chip="Evaluation" icon="ri-calendar-check-line" subheading="Schedule inspections of manufacturing sites and review the GMP reports for Category II medicines." %}
 
     <!-- Navigation Tabs -->
     <div class="row gx-3 mt-3">

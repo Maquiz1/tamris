@@ -86,6 +86,7 @@ INSTALLED_APPS = [
     'api.apps.ApiConfig',
     'medicines.apps.MedicinesConfig',
     'reports.apps.ReportsConfig',
+    'resources.apps.ResourcesConfig',
     'core.apps.CoreConfig',
 ]
 

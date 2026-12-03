@@ -3,7 +3,7 @@
 {% block content %}
 <div class="app-body">
     {% url 'medicines:registrar_dashboard' as back %}
-    {% include 'medicines/registrar/_page_header.html' with icon="ri-archive-drawer-line" heading="Legacy Certificates to Verify" subheading="Paper certificates entered by a Data Clerk. Compare each with its scan before it becomes active." back_url=back %}
+    {% include 'medicines/registrar/_page_header.html' with chip="Registrar" icon="ri-archive-drawer-line" heading="Legacy Certificates to Verify" subheading="Paper certificates entered by a Data Clerk. Compare each with its scan before it becomes active." back_url=back back_label="Registrar desk" %}
     <div class="card shadow-sm border-0">
         <div class="card-body p-0">
             <div class="table-responsive">

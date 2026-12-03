@@ -1,0 +1,77 @@
+import logging
+
+from django.conf import settings
+from django.core.mail import EmailMultiAlternatives
+from django.core.management.base import BaseCommand, CommandError
+from django.template.loader import render_to_string
+from django.utils import timezone
+
+from reports import monthly
+from reports.models import MonthlySummarySent
+
+log = logging.getLogger('tamris.monthly')
+
+
+class Command(BaseCommand):
+    help = ("Email everyone last month's summary for their role. Run on the first day of each month. "
+            "Each person gets at most one summary per month, so running it again sends nothing new.")
+
+    def add_arguments(self, parser):
+        parser.add_argument('--month', help='Month to summarise, as YYYY-MM. Default: last month.')
+        parser.add_argument('--dry-run', action='store_true', help='Show who would get a summary and what it says; send nothing.')
+        parser.add_argument('--email', help='Only this person (for a test). Their earlier summary for the month is ignored.')
+
+    def handle(self, *args, **options):
+        if options['month']:
+            try:
+                start, end = monthly.month_of(options['month'])
+            except ValueError:
+                raise CommandError('Use --month YYYY-MM, for example --month 2026-11')
+            if end >= timezone.localdate():
+                raise CommandError(f'{start:%B %Y} has not finished yet.')
+        else:
+            start, end = monthly.previous_month()
+
+        people = monthly.recipients()
+        if options['email']:
+            people = people.filter(email__iexact=options['email'])
+            if not people.exists():
+                raise CommandError(f"No active, confirmed account with a role for {options['email']}.")
+        else:
+            already = MonthlySummarySent.objects.filter(month=start).values_list('user_id', flat=True)
+            people = people.exclude(pk__in=list(already))
+
+        dry = options['dry_run']
+        label = f'{start:%B %Y}'
+        generated = timezone.localtime().strftime('%d %B %Y, %H:%M')
+        sent = skipped = failed = 0
+        for user in people:
+            blocks = monthly.blocks_for(user, start, end)
+            if not blocks:
+                skipped += 1
+                continue
+            if dry:
+                self.stdout.write(f"{user.email}: {', '.join(b['title'] for b in blocks)}")
+                sent += 1
+                continue
+            context = {'name': user.greeting_name, 'blocks': blocks, 'month_label': label, 'month_end': end, 'generated': generated}
+            message = EmailMultiAlternatives(
+                subject=f'TAMRIS summary for {label}',
+                body=render_to_string('reports/emails/monthly_summary.txt', context),
+                from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@tamris.go.tz'),
+                to=[user.email],
+            )
+            message.attach_alternative(render_to_string('reports/emails/monthly_summary.html', context), 'text/html')
+            try:
+                message.send(fail_silently=False)
+            except Exception as exc:  # one bad address must not stop everyone else's summary
+                failed += 1
+                log.warning('Monthly summary for %s not sent: %s', user.email, exc)
+                continue
+            MonthlySummarySent.objects.get_or_create(user=user, month=start)
+            sent += 1
+
+        verb = 'would be sent' if dry else 'sent'
+        self.stdout.write(self.style.SUCCESS(
+            f'{label}: {sent} {verb}, {skipped} with nothing to report' + (f', {failed} failed (see log)' if failed else '') +
+            ('. Nothing was sent.' if dry else '.')))

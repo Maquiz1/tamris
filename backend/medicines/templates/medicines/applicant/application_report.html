@@ -9,27 +9,14 @@
 {% block content %}
 <div class="app-body">
     
-    <!-- Title / Actions Header -->
-    <div class="row gx-3 mb-3">
-        <div class="col-12">
-            <div class="card shadow-sm border-0">
-                <div class="card-body p-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
-                    <div>
-                        <a href="{% url 'users:dashboard' %}" class="text-decoration-none text-muted mb-1 d-inline-flex align-items-center small d-print-none">
-                            <i class="ri-arrow-left-line me-1"></i> Back to Dashboard
-                        </a>
-                        <h3 class="fw-bold mb-0 mt-1 d-inline-flex align-items-center text-primary">
-                            <i class="ri-bar-chart-2-line me-2"></i> My Applications Report
-                        </h3>
-                        <p class="text-muted small mb-0 mt-1">Overview of your submitted medicine applications and fees.</p>
-                    </div>
-                    <div>
-                        <button class="btn btn-outline-primary fw-bold shadow-sm d-inline-flex align-items-center d-print-none" onclick="window.print()">
-                            <i class="ri-printer-line me-2"></i> Print Report
-                        </button>
-                    </div>
-                </div>
+    <div class="ent-hero">
+        <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 align-items-lg-end">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-3"><span class="hero-chip"><i class="ri-bar-chart-2-line"></i>Records</span></div>
+                <h1>My report</h1>
+                <div class="hero-sub mt-1">Your applications and fees at a glance.</div>
             </div>
+            <button class="btn btn-hero btn-hero-ghost d-print-none" onclick="window.print()"><i class="ri-printer-line me-1"></i>Print</button>
         </div>
     </div>
 

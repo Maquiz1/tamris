@@ -1,28 +1,10 @@
 {% extends 'base.html' %}
 
-{% block title %}Review Registrations - TAMRIS{% endblock %}
+{% block title %}Profiles to Verify - TAMRIS{% endblock %}
 
 {% block content %}
 <div class="app-body">
-    <!-- Header Card -->
-    <div class="row gx-3 mb-3">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-body py-3 d-flex justify-content-between align-items-center">
-                    <div>
-                        <a href="{% url 'users:dashboard' %}" class="text-decoration-none text-muted mb-1 d-inline-flex align-items-center">
-                            <i class="ri-arrow-left-line me-1"></i> Back to Dashboard
-                        </a>
-                        <h3 class="mb-0 mt-1">Review Registrations</h3>
-                        <p class="text-muted mb-0 small">Verify incoming Individual or Company Applicant accounts and profile documents.</p>
-                    </div>
-                    <span class="badge bg-primary px-3 py-2 fs-6 rounded-pill">
-                        {{ total_applications }} Pending Verifications
-                    </span>
-                </div>
-            </div>
-        </div>
-    </div>
+    {% include 'partials/page_hero.html' with heading="Profiles to verify" chip="Applicants" icon="ri-user-follow-line" subheading="Check new applicant profiles and their documents before they can apply." stat=total_applications stat_label="in this list" %}
     
     <!-- Filter Card -->
     <div class="row gx-3 mb-3">

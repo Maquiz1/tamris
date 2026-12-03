@@ -3,7 +3,7 @@
 {% block content %}
 <div class="app-body">
     {% url 'medicines:legacy_dashboard' as back %}
-    {% include 'medicines/registrar/_page_header.html' with icon="ri-user-add-line" heading="New Applicant from Paper Records" subheading="The applicant is treated as already verified. They are invited by email once their first certificate is verified." back_url=back %}
+    {% include 'medicines/registrar/_page_header.html' with chip="Paper records" icon="ri-user-add-line" heading="New Applicant from Paper Records" subheading="The applicant is treated as already verified. They are invited by email once their first certificate is verified." back_url=back %}
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
         {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}

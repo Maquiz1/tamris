@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if resource %}Edit document{% else %}Add a document{% endif %} - TAMRIS{% endblock %}
+
+{% block content %}
+<div class="app-body">
+    <div class="ent-hero">
+        <a href="{% url 'resources:list' %}" class="hero-back"><i class="ri-arrow-left-line"></i>Resources</a>
+        <h1>{% if resource %}Edit "{{ resource.title }}"{% else %}Add a document{% endif %}</h1>
+        <div class="hero-sub mt-1">Choose who can see it. Applicants only see documents for everyone or for applicants; staff-only documents stay internal.</div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="panel">
+                <form method="post" enctype="multipart/form-data" class="p-3 p-md-4" data-busy="Saving…">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.title.id_for_label }}">Title</label>
+                            {{ form.title }}
+                            {% for e in form.title.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="{{ form.category.id_for_label }}">Category</label>
+                            {{ form.category }}
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="{{ form.audience.id_for_label }}">Who can see it</label>
+                            {{ form.audience }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.description.id_for_label }}">Description <span class="text-muted small">(optional)</span></label>
+                            {{ form.description }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.file.id_for_label }}">File</label>
+                            {% if resource and resource.file %}<div class="small text-muted mb-1"><i class="{{ resource.icon }} me-1"></i>Current file: {{ resource.download_name }}</div>{% endif %}
+                            <input type="file" name="{{ form.file.html_name }}" id="{{ form.file.id_for_label }}" class="form-control" accept="{{ form.file.field.widget.attrs.accept }}" {% if not resource %}required{% endif %}>
+                            <div class="form-text">{{ form.file.help_text }}</div>
+                            {% for e in form.file.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                {{ form.is_published }}
+                                <label class="form-check-label" for="{{ form.is_published.id_for_label }}">{{ form.is_published.label }}</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary px-4">Save</button>
+                        <a href="{% url 'resources:list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="panel p-3 p-md-4 small text-muted">
+                <div class="fw-bold text-dark mb-2">What to put here</div>
+                <ul class="ps-3 mb-0">
+                    <li class="mb-1">Application forms applicants must fill in or attach.</li>
+                    <li class="mb-1">Guidelines, regulations and the fee schedule.</li>
+                    <li class="mb-1">User manuals for applicants and for each staff role.</li>
+                    <li>Inspection checklists and templates (mark them <em>Council staff only</em> if internal).</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

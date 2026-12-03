@@ -9,22 +9,22 @@
         <div class="d-flex justify-content-between align-items-center mb-3">
             <div>
                 <a href="{% url 'medicines:staff_payment_list' %}" class="text-decoration-none text-muted mb-2 d-block">
-                    <i class="bi bi-arrow-left me-1"></i> Back to List
+                    <i class="ri-arrow-left-line me-1"></i> Back to List
                 </a>
                 <h2>Payment Verification Details</h2>
                 <p class="text-muted mb-0">Reviewing {{ application.get_application_type_display }}</p>
             </div>
             <div>
                 {% if application.status == 'FULL_REGISTRATION' %}
-                    <span class="badge bg-success fs-6 px-3 py-2"><i class="bi bi-patch-check-fill me-1"></i> Full Registration</span>
+                    <span class="badge bg-success fs-6 px-3 py-2"><i class="ri-verified-badge-fill me-1"></i> Full Registration</span>
                 {% elif application.status == 'PROVISIONAL_REGISTRATION' %}
-                    <span class="badge bg-primary fs-6 px-3 py-2"><i class="bi bi-clock-history me-1"></i> Provisional Registration</span>
+                    <span class="badge bg-primary fs-6 px-3 py-2"><i class="ri-history-line me-1"></i> Provisional Registration</span>
                 {% elif application.status == 'CONDITIONS_APPLIED' %}
-                    <span class="badge bg-warning text-dark fs-6 px-3 py-2"><i class="bi bi-exclamation-triangle-fill me-1"></i> Conditions for Improvement</span>
+                    <span class="badge bg-warning text-dark fs-6 px-3 py-2"><i class="ri-error-warning-fill me-1"></i> Conditions for Improvement</span>
                 {% elif application.status == 'REJECTED' %}
-                    <span class="badge bg-danger fs-6 px-3 py-2"><i class="bi bi-x-circle-fill me-1"></i> Rejected</span>
+                    <span class="badge bg-danger fs-6 px-3 py-2"><i class="ri-close-circle-fill me-1"></i> Rejected</span>
                 {% elif application.status == 'UNDER_REVIEW' %}
-                    <span class="badge bg-info text-dark fs-6 px-3 py-2"><i class="bi bi-search me-1"></i> Under Review</span>
+                    <span class="badge bg-info text-dark fs-6 px-3 py-2"><i class="ri-search-line me-1"></i> Under Review</span>
                 {% else %}
                     <span class="badge bg-secondary fs-6 px-3 py-2">Pending Review</span>
                 {% endif %}
@@ -39,7 +39,7 @@
         <!-- Payment Verification Form -->
         <div class="card shadow-sm border-0 mb-4">
             <div class="card-header bg-dark text-white py-3 border-bottom-0">
-                <h6 class="fw-bold mb-0"><i class="bi bi-currency-dollar me-2"></i>Payment Verification & Actions</h6>
+                <h6 class="fw-bold mb-0"><i class="ri-money-dollar-box-line me-2"></i>Payment Verification & Actions</h6>
             </div>
             <div class="card-body">
                 <div class="alert alert-light border shadow-sm mb-4">
@@ -53,9 +53,9 @@
                             <p class="text-muted small mb-1 text-uppercase fw-bold">Application For</p>
                             <p class="mb-0 fs-6 fw-semibold">
                                 {% if application.application_type == 'LISTING' %}
-                                    <span class="badge bg-info text-dark px-3 py-2 fs-6"><i class="bi bi-list-ul me-1"></i> Listing of Traditional Medicines</span>
+                                    <span class="badge bg-info text-dark px-3 py-2 fs-6"><i class="ri-list-unordered me-1"></i> Listing of Traditional Medicines</span>
                                 {% elif application.application_type == 'CATEGORY_II' %}
-                                    <span class="badge bg-warning text-dark px-3 py-2 fs-6"><i class="bi bi-shield-check me-1"></i> Registration of Category II Traditional Medicines</span>
+                                    <span class="badge bg-warning text-dark px-3 py-2 fs-6"><i class="ri-shield-check-line me-1"></i> Registration of Category II Traditional Medicines</span>
                                 {% else %}
                                     {{ application.get_application_type_display }}
                                 {% endif %}
@@ -96,7 +96,7 @@
 
                 {% if payment.is_verified %}
                 <div class="alert alert-success d-flex align-items-center mb-0" role="alert">
-                    <i class="bi bi-patch-check-fill fs-4 me-3"></i>
+                    <i class="ri-verified-badge-fill fs-4 me-3"></i>
                     <div>
                         <h6 class="fw-bold mb-1">{% if payment.paid_before_system %}Paid before the system{% else %}Verified{% endif %}</h6>
                         <span class="small">{% if payment.verified_by %}By {{ payment.verified_by.display_name }} on {{ payment.verified_at|date:"M d, Y H:i" }}. {% endif %}A verified payment cannot be reversed.</span>
@@ -121,22 +121,22 @@
 
                     <div class="d-grid gap-2 mt-4">
                         <button type="submit" name="action" value="mark_paid" id="verifyBtn" class="btn btn-success fw-bold py-2 w-100 mb-2">
-                            <i class="bi bi-check-circle-fill me-1"></i> Verify Payment
+                            <i class="ri-checkbox-circle-fill me-1"></i> Verify Payment
                         </button>
                         
                         <button type="button" id="showRejectBtn" class="btn btn-warning text-dark fw-bold py-2 w-100" onclick="showRejectRemarks()">
-                            <i class="bi bi-x-circle-fill me-1"></i> Not Received: Ask Applicant to Resubmit
+                            <i class="ri-close-circle-fill me-1"></i> Not Received: Ask Applicant to Resubmit
                         </button>
                         
                         <button type="submit" name="action" value="mark_unpaid" id="confirmRejectBtn" class="btn btn-danger fw-bold py-2 w-100" style="display: none;">
-                            <i class="bi bi-x-circle-fill me-1"></i> Confirm Rejection
+                            <i class="ri-close-circle-fill me-1"></i> Confirm Rejection
                         </button>
                     </div>
                 </form>
                 {% else %}
                 {% if payment.remarks %}<div class="alert alert-light small border">Last note to the applicant: {{ payment.remarks }}</div>{% endif %}
                 <div class="alert alert-warning d-flex align-items-center mb-0" role="alert">
-                    <i class="bi bi-hourglass-split fs-4 me-3"></i>
+                    <i class="ri-hourglass-line fs-4 me-3"></i>
                     <div>
                         <h6 class="fw-bold mb-1">Awaiting Applicant</h6>
                         <span class="small">The applicant has not submitted the control number yet. You cannot verify this payment until they do.</span>
@@ -152,15 +152,15 @@
         <!-- Applicant Profile Card -->
         <div class="card shadow-sm border-0 mb-4">
             <div class="card-header bg-white py-3 border-bottom">
-                <h6 class="fw-bold mb-0"><i class="bi bi-person-badge me-2 text-secondary"></i>Applicant Details</h6>
+                <h6 class="fw-bold mb-0"><i class="ri-profile-line me-2 text-secondary"></i>Applicant Details</h6>
             </div>
             <div class="card-body">
                 <div class="d-flex align-items-center mb-4">
                     <div class="bg-secondary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
                         {% if 'Company Applicant' in application.applicant.all_roles %}
-                            <i class="bi bi-building text-secondary fs-4"></i>
+                            <i class="ri-building-line text-secondary fs-4"></i>
                         {% else %}
-                            <i class="bi bi-person-fill text-secondary fs-4"></i>
+                            <i class="ri-user-fill text-secondary fs-4"></i>
                         {% endif %}
                     </div>
                     <div>
@@ -177,11 +177,11 @@
                 
                 <ul class="list-group list-group-flush mb-0">
                     <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
-                        <span class="text-muted small"><i class="bi bi-envelope me-2"></i>Email</span>
+                        <span class="text-muted small"><i class="ri-mail-line me-2"></i>Email</span>
                         <span class="fw-medium text-break text-end ms-2">{{ application.applicant.email }}</span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
-                        <span class="text-muted small"><i class="bi bi-telephone me-2"></i>Phone</span>
+                        <span class="text-muted small"><i class="ri-phone-line me-2"></i>Phone</span>
                         <span class="fw-medium">
                             {% if 'Company Applicant' in application.applicant.all_roles %}
                                 {{ application.applicant.contact_phone|default:"-" }}
@@ -191,7 +191,7 @@
                         </span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between align-items-center border-bottom-0 pb-0">
-                        <span class="text-muted small"><i class="bi bi-geo-alt me-2"></i>Region</span>
+                        <span class="text-muted small"><i class="ri-map-pin-line me-2"></i>Region</span>
                         <span class="fw-medium">
                             {% if 'Company Applicant' in application.applicant.all_roles %}
                                 {{ application.applicant.applicant_region|default:"-" }}
@@ -204,7 +204,7 @@
             </div>
             <div class="card-footer bg-light p-3 border-top text-center">
                 <a href="{% url 'users:staff_registration_detail' application.applicant.pk %}" class="btn btn-sm btn-outline-secondary w-100" target="_blank">
-                    <i class="bi bi-box-arrow-up-right me-1"></i> View Full Applicant Profile
+                    <i class="ri-external-link-line me-1"></i> View Full Applicant Profile
                 </a>
             </div>
         </div>

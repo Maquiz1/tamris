@@ -5,26 +5,17 @@
 {% block content %}
 <div class="app-body">
     
-    <!-- Title / Actions Header -->
-    <div class="row gx-3 mb-3">
-        <div class="col-12">
-            <div class="card shadow-sm border-0">
-                <div class="card-body p-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
-                    <div>
-                        <a href="{% url 'reports:dashboard' %}" class="text-decoration-none text-muted mb-1 d-inline-flex align-items-center small">
-                            <i class="ri-arrow-left-line me-1"></i> Back to Dashboard
-                        </a>
-                        <h3 class="fw-bold mb-0 mt-1 d-inline-flex align-items-center text-danger">
-                            <i class="ri-calendar-check-line me-2"></i> All Inspections Report
-                        </h3>
-                    </div>
-                    <div>
-                        <a href="?{% if query_string %}{{ query_string }}&{% endif %}export=csv" class="btn btn-danger fw-bold shadow-sm d-inline-flex align-items-center">
-                            <i class="ri-download-line me-2"></i> Export to CSV
-                        </a>
-                    </div>
-                </div>
+    <div class="ent-hero">
+        <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 align-items-lg-end">
+            <div class="min-w-0">
+                <a href="{% url 'reports:dashboard' %}" class="hero-back"><i class="ri-arrow-left-line"></i>Reports overview</a>
+                <div class="d-flex flex-wrap gap-2 mb-3"><span class="hero-chip"><i class="ri-bar-chart-box-line"></i>Reports</span></div>
+                <h1>Inspections</h1>
+                <div class="hero-sub mt-1">Scheduled and completed inspections, with GMP results.</div>
             </div>
+            <div class="page-tools d-print-none"><a href="?{% if query_string %}{{ query_string }}&{% endif %}export=csv" class="btn btn-hero btn-hero-ghost">
+                            <i class="ri-download-line me-2"></i> Export to CSV
+                        </a></div>
         </div>
     </div>
 

@@ -2,7 +2,7 @@
 {% block title %}Registrar - TAMRIS{% endblock %}
 {% block content %}
 <div class="app-body">
-    {% include 'medicines/registrar/_page_header.html' with icon="ri-quill-pen-line" heading="Registrar" subheading="Approve certificates on behalf of the Committee, verify legacy certificates, and confirm link requests." %}
+    {% include 'medicines/registrar/_page_header.html' with chip="Registrar" icon="ri-quill-pen-line" heading="Registrar" subheading="Approve certificates on behalf of the Committee, verify legacy certificates, and confirm link requests." %}
     <div class="row gx-3">
         <div class="col-md-4 mb-3">
             <a href="{% url 'medicines:final_approval_list' %}" class="card shadow-sm border-0 text-decoration-none h-100">

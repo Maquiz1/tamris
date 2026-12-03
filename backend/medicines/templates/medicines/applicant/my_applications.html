@@ -5,24 +5,7 @@
 {% block content %}
 <div class="app-body">
     
-    <!-- Title / Actions Header -->
-    <div class="row gx-3 mb-3">
-        <div class="col-12">
-            <div class="card shadow-sm border-0">
-                <div class="card-body p-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
-                    <div>
-                        <a href="{% url 'users:dashboard' %}" class="text-decoration-none text-muted mb-1 d-inline-flex align-items-center small">
-                            <i class="ri-arrow-left-line me-1"></i> Back to Dashboard
-                        </a>
-                        <h3 class="fw-bold mb-0 mt-1 d-inline-flex align-items-center text-primary">
-                            <i class="ri-folder-open-line me-2"></i> My Applications & Tasks
-                        </h3>
-                        <p class="text-muted small mb-0 mt-1">View and manage all your traditional and alternative medicine listing & registration applications.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    {% include 'partials/page_hero.html' with heading="My applications" chip="My work" icon="ri-folder-open-line" subheading="Every listing and registration application you have started, and what each one needs next." %}
 
     <!-- Filter Navigation Cards/Tabs -->
     <div class="row gx-3 mb-4">

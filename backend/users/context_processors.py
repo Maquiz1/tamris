@@ -18,6 +18,7 @@ EMPTY = {
     'applicant_listed_count': 0,
     'applicant_registered_count': 0,
     'applicant_tasks_count': 0,
+    'nav_sections': [],
 }
 
 
@@ -51,13 +52,16 @@ def pending_reviews_count(request):
         claim_count = LegacyClaim.objects.filter(status='PENDING').count()
         returned_count = MedicineApplication.objects.filter(is_legacy=True, is_void=False, legacy_verification_status='RETURNED').count()
 
-        task_items = staff_task_items(user, {
+        counts = {
             'reviews': count, 'preliminary': prelim_count, 'payments': payment_count, 'scientific': sci_count,
             'final': final_count, 'scheduling': insp_sched_count, 'legacy': legacy_count, 'claims': claim_count,
             'returned': returned_count,
-        })
+        }
+        task_items = staff_task_items(user, counts)
+        from users.navigation import build_menu
         return {
             **EMPTY,
+            'nav_sections': build_menu(user, counts),
             'header_task_items': task_items,
             'header_task_total': sum(item[1] for item in task_items),
             'pending_reviews_count': count,
@@ -98,8 +102,10 @@ def pending_reviews_count(request):
     from django.urls import reverse
     applicant_items = [('Applications needing your action', len(tasks), reverse('medicines:applicant_applications') + '?filter=tasks_all')] if tasks else []
 
+    from users.navigation import build_menu
     return {
         **EMPTY,
+        'nav_sections': build_menu(user, {'my_tasks_all_count': len(tasks)}),
         'header_task_items': applicant_items,
         'header_task_total': len(tasks),
         'my_applications_all_count': my_applications_all_count,

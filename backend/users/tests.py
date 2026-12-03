@@ -294,3 +294,87 @@ class ExistingSessionsSurviveTests(TestCase):
         session.save()
         page = self.client.get(reverse('users:account_settings'))
         self.assertEqual(page.status_code, 200)
+
+
+class SidebarMenuTests(TestCase):
+    """Each role sees its own menu, in sections, and every link it sees opens for that role."""
+
+    ROLES = ['Admin', 'Evaluator', 'Inspector', 'Accountant', 'Registrar', 'Committee', 'Data Clerk']
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.users = {}
+        for name in cls.ROLES:
+            role, _ = Role.objects.get_or_create(name=name)
+            cls.users[name] = CustomUser.objects.create_user(
+                email=f"{name.lower().replace(' ', '')}@menu.test", password='x', role=role, is_email_verified=True)
+        from users.models import Applicant, Individual
+        role, _ = Role.objects.get_or_create(name='Individual Applicant')
+        cls.applicant = CustomUser.objects.create_user(
+            email='applicant@menu.test', password='x', role=role, is_email_verified=True,
+            is_onboarding_complete=True, registration_status='VERIFIED')
+        profile = Applicant.objects.create(user=cls.applicant, applicant_type='Individual')
+        Individual.objects.create(applicant=profile, first_name='Neema', last_name='Saidi')
+        cls.root = CustomUser.objects.create_superuser(email='root@menu.test', password='x', is_email_verified=True)
+
+    def menu(self, user):
+        self.client.force_login(user)
+        response = self.client.get(reverse('users:dashboard'), follow=True)
+        self.assertEqual(response.status_code, 200)
+        return response.context['nav_sections']
+
+    @staticmethod
+    def links(sections):
+        for section in sections:
+            for item in section['items']:
+                if item['url']:
+                    yield item['label'], item['url']
+                for child in item['children']:
+                    yield child['label'], child['url']
+
+    @staticmethod
+    def titles(sections):
+        return [s['title'] for s in sections]
+
+    def assert_links_open(self, user):
+        dashboard = reverse('users:dashboard')
+        for label, url in self.links(self.menu(user)):
+            if url.startswith('/admin/'):
+                continue
+            response = self.client.get(url)
+            if response.status_code == 302:
+                self.assertNotEqual(response.url.split('?')[0], dashboard, f'{user.email}: "{label}" sends them back to the dashboard')
+            else:
+                self.assertEqual(response.status_code, 200, f'{user.email}: "{label}" ({url})')
+
+    def test_every_link_opens_for_every_role(self):
+        for user in list(self.users.values()) + [self.applicant, self.root]:
+            with self.subTest(user=user.email):
+                self.assert_links_open(user)
+
+    def test_sections_follow_the_role(self):
+        self.assertEqual(self.titles(self.menu(self.users['Accountant'])), [None, 'Finance', 'Reports', 'Resources', 'My account'])
+        self.assertEqual(self.titles(self.menu(self.users['Data Clerk'])), [None, 'Applicants', 'Paper records', 'Reports', 'Resources', 'My account'])
+        self.assertEqual(self.titles(self.menu(self.users['Inspector'])), [None, 'Evaluation', 'Reports', 'Resources', 'My account'])
+        admin = self.titles(self.menu(self.users['Admin']))
+        for title in ('Applicants', 'Evaluation', 'Registrar', 'Paper records', 'Finance', 'Reports', 'Administration'):
+            self.assertIn(title, admin)
+        self.assertEqual(self.titles(self.menu(self.applicant)), [None, 'My work', 'Apply', 'Records', 'Resources', 'My account'])
+
+    def test_staff_do_not_see_applicant_pages_and_applicants_do_not_see_staff_pages(self):
+        staff_labels = {label for label, _ in self.links(self.menu(self.users['Admin']))}
+        self.assertNotIn('My applications', staff_labels)
+        applicant_labels = {label for label, _ in self.links(self.menu(self.applicant))}
+        for label in ('Payment verification', 'Board report', 'Staff accounts', 'Preliminary screening'):
+            self.assertNotIn(label, applicant_labels)
+
+    def test_unverified_applicant_cannot_see_apply(self):
+        self.applicant.registration_status = 'PENDING'
+        self.applicant.save()
+        self.assertNotIn('Apply', self.titles(self.menu(self.applicant)))
+
+    def test_no_coming_soon_links(self):
+        self.client.force_login(self.root)
+        page = self.client.get(reverse('users:dashboard'))
+        self.assertNotContains(page, 'Coming Soon')
+        self.assertContains(page, 'class="menu-header"')

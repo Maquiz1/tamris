@@ -1,0 +1,16 @@
+{% comment %}Page header used across TAMRIS. heading is required; optional: chip (section name), icon, subheading, back_url, back_label, badge, stat, stat_label.{% endcomment %}
+<div class="ent-hero">
+    <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 align-items-lg-end">
+        <div class="min-w-0">
+            {% if back_url %}<a href="{{ back_url }}" class="hero-back"><i class="ri-arrow-left-line"></i>{{ back_label|default:"Back" }}</a>{% endif %}
+            {% if chip %}<div class="d-flex flex-wrap gap-2 mb-3"><span class="hero-chip">{% if icon %}<i class="{{ icon }}"></i>{% endif %}{{ chip }}</span></div>{% endif %}
+            <h1>{% if icon and not chip %}<i class="{{ icon }} me-2 opacity-75"></i>{% endif %}{{ heading }}</h1>
+            {% if subheading %}<div class="hero-sub mt-1">{{ subheading }}</div>{% endif %}
+        </div>
+        {% if stat is not None and stat != '' %}
+        <span class="hero-stat flex-shrink-0"><strong class="num">{{ stat }}</strong><span>{{ stat_label }}</span></span>
+        {% elif badge %}
+        <span class="hero-stat flex-shrink-0"><span style="margin:0;font-size:.82rem;color:#fff">{{ badge }}</span></span>
+        {% endif %}
+    </div>
+</div>

@@ -38,349 +38,38 @@
   <!-- Sidebar menu starts -->
   <div class="sidebarMenuScroll">
     <ul class="sidebar-menu">
-
-      <!-- General Dashboard -->
-      <li>
-        <a href="{% url 'users:dashboard' %}">
-          <i class="ri-home-5-line"></i>
-          <span class="menu-text">Dashboard</span>
-        </a>
-      </li>
-
-      <!-- Staff / Admin Navigation -->
-      {% if user.is_staff_member %}
-
-      <li class="menu-header text-uppercase fs-7 fw-bold text-muted px-3 mt-3 mb-1">Staff Operations</li>
-
-      {% if user.is_admin or user.is_evaluator or user.is_registrar or user.is_data_clerk %}
+      {% for section in nav_sections %}
+      {% if section.title %}<li class="menu-header">{{ section.title }}</li>{% endif %}
+      {% for item in section.items %}
+      {% if item.children %}
       <li class="treeview">
         <a href="#!">
-          <i class="ri-group-line"></i>
-          <span class="menu-text">Users</span>
+          <i class="{{ item.icon }}"></i>
+          <span class="menu-text">{{ item.label }}</span>
+          {% if item.badge %}<span class="badge sb-badge tone-{{ item.tone }} ms-auto">{{ item.badge }}</span>{% endif %}
         </a>
         <ul class="treeview-menu">
-          {% if user.is_superuser or 'Admin' in user.all_roles %}
+          {% for child in item.children %}
           <li>
-            <a href="{% url 'users:system_users_list' %}">Staffs</a>
-          </li>
-          {% endif %}
-          <li>
-            <a href="{% url 'users:applicant_users_list' %}">Applicants</a>
-          </li>
-        </ul>
-      </li>
-      {% endif %}
-
-      {% if user.is_superuser or 'Evaluator' in user.all_roles or 'Admin' in user.all_roles %}
-      <li>
-        <a href="{% url 'users:staff_registration_list' %}">
-          <i class="ri-user-shared-line"></i>
-          <span class="menu-text">New Applicant</span>
-          {% if pending_reviews_count > 0 %}
-          <span class="badge bg-primary ms-auto">{{ pending_reviews_count }}</span>
-          {% endif %}
-        </a>
-      </li>
-      {% endif %}
-
-      {% if user.is_superuser or 'Evaluator' in user.all_roles or 'Admin' in user.all_roles %}
-      <li class="treeview">
-        <a href="#!">
-          <i class="ri-flask-line"></i>
-          <span class="menu-text">Evaluation</span>
-        </a>
-        <ul class="treeview-menu">
-          <li>
-            <a href="{% url 'medicines:staff_preliminary_list' %}"
-              class="d-flex align-items-center justify-content-between">
-              <span>Preliminary Screening</span>
-              {% if pending_preliminary_count > 0 %}
-              <span class="badge bg-warning text-dark">{{ pending_preliminary_count }}</span>
-              {% endif %}
+            <a href="{{ child.url }}" class="d-flex align-items-center justify-content-between gap-2">
+              <span>{{ child.label }}</span>
+              {% if child.badge %}<span class="badge sb-badge tone-{{ child.tone }}">{{ child.badge }}</span>{% endif %}
             </a>
           </li>
-          <li>
-            <a href="{% url 'medicines:staff_scientific_list' %}"
-              class="d-flex align-items-center justify-content-between">
-              <span>Scientific Evaluation</span>
-              {% if pending_scientific_count > 0 %}
-              <span class="badge bg-info text-white">{{ pending_scientific_count }}</span>
-              {% endif %}
-            </a>
-          </li>
+          {% endfor %}
         </ul>
       </li>
-      {% endif %}
-
-      {% if user.is_superuser or 'Evaluator' in user.all_roles or 'Inspector' in user.all_roles or 'Admin' in user.all_roles %}
-      <li class="treeview">
-        <a href="#!">
-          <i class="ri-calendar-event-line"></i>
-          <span class="menu-text">Inspections</span>
-          {% if pending_inspection_scheduling_count > 0 %}
-          <span class="badge bg-danger ms-auto">{{ pending_inspection_scheduling_count }}</span>
-          {% endif %}
-        </a>
-        <ul class="treeview-menu">
-          <li>
-            <a href="{% url 'medicines:inspection_dashboard' %}?tab=pending"
-              class="d-flex align-items-center justify-content-between">
-              <span>Pending Scheduling</span>
-              {% if pending_inspection_scheduling_count > 0 %}
-              <span class="badge bg-danger">{{ pending_inspection_scheduling_count }}</span>
-              {% endif %}
-            </a>
-          </li>
-          <li>
-            <a href="{% url 'medicines:inspection_dashboard' %}?tab=scheduled">Scheduled</a>
-          </li>
-          <li>
-            <a href="{% url 'medicines:inspection_dashboard' %}?tab=reports">Reports Submitted</a>
-          </li>
-          <li>
-            <a href="{% url 'medicines:inspection_dashboard' %}?tab=all">All Inspections</a>
-          </li>
-        </ul>
-      </li>
-      {% endif %}
-
-      {% if user.is_registrar or user.is_admin %}
-      <li class="treeview">
-        <a href="#!">
-          <i class="ri-quill-pen-line"></i>
-          <span class="menu-text">Registrar</span>
-          {% if pending_final_count|add:pending_legacy_count|add:pending_claim_count > 0 %}
-          <span class="badge bg-success ms-auto">{{ pending_final_count|add:pending_legacy_count|add:pending_claim_count }}</span>
-          {% endif %}
-        </a>
-        <ul class="treeview-menu">
-          <li>
-            <a href="{% url 'medicines:final_approval_list' %}" class="d-flex align-items-center justify-content-between">
-              <span>Final Approvals</span>
-              {% if pending_final_count > 0 %}<span class="badge bg-success">{{ pending_final_count }}</span>{% endif %}
-            </a>
-          </li>
-          <li>
-            <a href="{% url 'medicines:legacy_verification_list' %}" class="d-flex align-items-center justify-content-between">
-              <span>Legacy Certificates</span>
-              {% if pending_legacy_count > 0 %}<span class="badge bg-warning text-dark">{{ pending_legacy_count }}</span>{% endif %}
-            </a>
-          </li>
-          <li>
-            <a href="{% url 'medicines:claim_list' %}" class="d-flex align-items-center justify-content-between">
-              <span>Link Requests</span>
-              {% if pending_claim_count > 0 %}<span class="badge bg-info">{{ pending_claim_count }}</span>{% endif %}
-            </a>
-          </li>
-        </ul>
-      </li>
-      {% endif %}
-
-      {% if user.is_data_clerk or user.is_admin %}
-      <li class="treeview">
-        <a href="#!">
-          <i class="ri-archive-drawer-line"></i>
-          <span class="menu-text">Legacy Records</span>
-          {% if returned_legacy_count > 0 %}
-          <span class="badge bg-danger ms-auto">{{ returned_legacy_count }}</span>
-          {% endif %}
-        </a>
-        <ul class="treeview-menu">
-          <li>
-            <a href="{% url 'medicines:legacy_dashboard' %}" class="d-flex align-items-center justify-content-between">
-              <span>All Legacy Records</span>
-              {% if returned_legacy_count > 0 %}<span class="badge bg-danger">{{ returned_legacy_count }}</span>{% endif %}
-            </a>
-          </li>
-          <li><a href="{% url 'medicines:legacy_applicant_create' %}">New Applicant</a></li>
-          <li><a href="{% url 'medicines:legacy_medicine_create' %}">New Medicine Record</a></li>
-        </ul>
-      </li>
-      {% endif %}
-
-      {% if user.is_superuser or 'Accountant' in user.all_roles or 'Admin' in user.all_roles %}
-      <li class="treeview">
-        <a href="#!">
-          <i class="ri-money-dollar-circle-line"></i>
-          <span class="menu-text">Finances</span>
-        </a>
-        <ul class="treeview-menu">
-          <li>
-            <a href="{% url 'medicines:finance_fee_configuration' %}">Fees Configurations</a>
-          </li>
-          <li>
-            <a href="{% url 'medicines:staff_payment_list' %}">
-              Payment Verifications
-              {% if pending_payment_count %}
-              <span class="badge bg-danger rounded-pill ms-2">{{ pending_payment_count }}</span>
-              {% endif %}
-            </a>
-          </li>
-        </ul>
-      </li>
-      {% endif %}
-
-      <!-- Centralized Reports -->
-      <li class="treeview">
-        <a href="#!">
-          <i class="ri-bar-chart-box-line"></i>
-          <span class="menu-text">Reports & Registry</span>
-        </a>
-        <ul class="treeview-menu">
-          {% if user.is_admin or user.is_registrar or user.is_committee %}
-          <li>
-            <a href="{% url 'reports:board' %}">Board Report</a>
-          </li>
-          {% endif %}
-          {% if user.is_committee or user.is_registrar %}
-          <li>
-            <a href="{% url 'reports:dashboard' %}">Reports Overview</a>
-          </li>
-          {% endif %}
-          {% if user.is_admin or user.is_evaluator or user.is_registrar or user.is_committee or user.is_data_clerk %}
-          <li>
-            <a href="{% url 'reports:medicines' %}?type=CATEGORY_II">Registered Cat II Medicines</a>
-          </li>
-          <li>
-            <a href="{% url 'reports:medicines' %}?type=LISTING">Listed Traditional Medicines</a>
-          </li>
-          <li>
-            <a href="{% url 'reports:applications' %}">All Applications</a>
-          </li>
-          {% if user.is_admin or user.is_evaluator or user.is_registrar or user.is_committee %}
-          <li>
-            <a href="{% url 'reports:evaluations' %}">All Evaluations</a>
-          </li>
-          {% endif %}
-          {% endif %}
-
-          {% if user.is_admin or user.is_inspector or user.is_evaluator or user.is_registrar or user.is_committee %}
-          <li>
-            <a href="{% url 'reports:inspections' %}">All Inspections</a>
-          </li>
-          {% endif %}
-
-          {% if user.is_admin or user.is_finance or user.is_registrar or user.is_committee %}
-          <li>
-            <a href="{% url 'reports:payments' %}">All Payments</a>
-          </li>
-          <li>
-            <a href="{% url 'reports:revenue' %}">Revenue by Month</a>
-          </li>
-          {% endif %}
-          {% if user.is_admin or user.is_evaluator or user.is_registrar or user.is_committee or user.is_finance %}
-          <li>
-            <a href="{% url 'reports:renewals' %}">Renewals Due</a>
-          </li>
-          {% endif %}
-        </ul>
-      </li>
-
-      <!-- Audit Logs (Admin Only) -->
-      {% if user.is_superuser or 'Admin' in user.all_roles %}
+      {% else %}
       <li>
-        <a href="#">
-          <i class="ri-history-line"></i>
-          <span class="menu-text">Audit Logs (Coming Soon)</span>
+        <a href="{{ item.url }}">
+          <i class="{{ item.icon }}"></i>
+          <span class="menu-text">{{ item.label }}</span>
+          {% if item.badge %}<span class="badge sb-badge tone-{{ item.tone }} ms-auto">{{ item.badge }}</span>{% endif %}
         </a>
       </li>
       {% endif %}
-
-      <!-- System Configuration (Admin Only) -->
-      {% if user.is_superuser or 'Admin' in user.all_roles %}
-      <li class="treeview">
-        <a href="#!">
-          <i class="ri-settings-3-line"></i>
-          <span class="menu-text">Configuration</span>
-        </a>
-        <ul class="treeview-menu">
-          <li>
-            <a href="{% url 'medicines:system_settings' %}">System Settings</a>
-          </li>
-          <li>
-            <a href="#">Inspection Checklists (Coming Soon)</a>
-          </li>
-        </ul>
-      </li>
-      {% endif %}
-
-      {% if user.is_superuser %}
-      <li>
-        <a href="{% url 'admin:index' %}" target="_blank">
-          <i class="ri-shield-user-line"></i>
-          <span class="menu-text">Django Admin</span>
-        </a>
-      </li>
-      {% endif %}
-
-      {% endif %}
-
-      <!-- Applicant Navigation -->
-      {% if 'Individual Applicant' in user.all_roles or 'Company Applicant' in user.all_roles or 'Applicant' in user.all_roles or user.is_superuser or 'Admin' in user.all_roles %}
-
-      <li class="menu-header text-uppercase fs-7 fw-bold text-muted px-3 mt-3 mb-1">Applicant Actions</li>
-
-      <li>
-        <a href="{% url 'users:onboarding' %}">
-          <i class="ri-user-line"></i>
-          <span class="menu-text">My Profile</span>
-        </a>
-      </li>
-
-      <li>
-        <a href="{% url 'medicines:applicant_applications' %}?filter=tasks_all">
-          <i class="ri-task-line"></i>
-          <span class="menu-text">My Tasks</span>
-        </a>
-      </li>
-
-      <li>
-        <a href="{% url 'medicines:applicant_applications' %}?filter=apps_all">
-          <i class="ri-folder-open-line"></i>
-          <span class="menu-text">My Applications</span>
-        </a>
-      </li>
-
-      {% if user.registration_status == 'VERIFIED' %}
-      <li class="treeview">
-        <a href="#!">
-          <i class="ri-file-add-line"></i>
-          <span class="menu-text">Apply Evaluation</span>
-        </a>
-        <ul class="treeview-menu">
-          <li>
-            <a href="{% url 'medicines:initiate_application' 'LISTING' %}">Medicine Listing</a>
-          </li>
-          <li>
-            <a href="{% url 'medicines:initiate_application' 'CATEGORY_II' %}">Category II Reg</a>
-          </li>
-        </ul>
-      </li>
-      {% endif %}
-
-      <li>
-        <a href="{% url 'medicines:applicant_payment_list' %}">
-          <i class="ri-money-dollar-circle-line"></i>
-          <span class="menu-text">My Payments</span>
-        </a>
-      </li>
-
-      <li>
-        <a href="{% url 'medicines:applicant_certificate_list' %}">
-          <i class="ri-medal-line"></i>
-          <span class="menu-text">Letters &amp; Certificates</span>
-        </a>
-      </li>
-
-      <li>
-        <a href="{% url 'medicines:applicant_reports' %}">
-          <i class="ri-bar-chart-2-line"></i>
-          <span class="menu-text">My Reports</span>
-        </a>
-      </li>
-
-      {% endif %}
-
+      {% endfor %}
+      {% endfor %}
     </ul>
   </div>
   <!-- Sidebar menu ends -->

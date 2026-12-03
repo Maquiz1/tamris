@@ -2,18 +2,15 @@
 {% block title %}Renewals Due - TAMRIS{% endblock %}
 {% block content %}
 <div class="app-body">
-    <div class="row gx-3 mb-3">
-        <div class="col-12">
-            <div class="card shadow-sm border-0">
-                <div class="card-body p-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
-                    <div>
-                        <a href="{% url 'reports:dashboard' %}" class="text-decoration-none text-muted mb-1 d-inline-flex align-items-center small"><i class="ri-arrow-left-line me-1"></i> Back to Reports</a>
-                        <h3 class="fw-bold mb-0 mt-1 text-warning d-inline-flex align-items-center"><i class="ri-refresh-line me-2"></i> Renewals Due</h3>
-                        <p class="text-muted small mb-0 mt-1">Certificates are valid 12 months. Holders are reminded by email 90, 30 and 7 days before expiry.</p>
-                    </div>
-                    <a href="?{% if query_string %}{{ query_string }}&{% endif %}export=csv" class="btn btn-warning fw-bold shadow-sm d-inline-flex align-items-center text-dark"><i class="ri-download-2-line me-2"></i> Export CSV</a>
-                </div>
+    <div class="ent-hero">
+        <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 align-items-lg-end">
+            <div class="min-w-0">
+                <a href="{% url 'reports:dashboard' %}" class="hero-back"><i class="ri-arrow-left-line"></i>Reports overview</a>
+                <div class="d-flex flex-wrap gap-2 mb-3"><span class="hero-chip"><i class="ri-bar-chart-box-line"></i>Reports</span></div>
+                <h1>Renewals due</h1>
+                <div class="hero-sub mt-1">Certificates last 12 months. Holders are reminded by email 90, 30 and 7 days before expiry.</div>
             </div>
+            <div class="page-tools d-print-none"><a href="?{% if query_string %}{{ query_string }}&{% endif %}export=csv" class="btn btn-hero btn-hero-ghost"><i class="ri-download-2-line me-2"></i> Export CSV</a></div>
         </div>
     </div>
 

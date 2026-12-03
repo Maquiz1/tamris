@@ -8,22 +8,22 @@
         <div class="d-flex justify-content-between align-items-center mb-3">
             <div>
                 <a href="{% url 'medicines:staff_scientific_list' %}" class="text-decoration-none text-muted mb-2 d-block">
-                    <i class="bi bi-arrow-left me-1"></i> Back to List
+                    <i class="ri-arrow-left-line me-1"></i> Back to List
                 </a>
                 <h2>Scientific Evaluation Details</h2>
                 <p class="text-muted mb-0">Reviewing {{ application.get_application_type_display }}</p>
             </div>
             <div>
                 {% if application.status == 'FULL_REGISTRATION' %}
-                    <span class="badge bg-success fs-6 px-3 py-2"><i class="bi bi-patch-check-fill me-1"></i> Full Registration</span>
+                    <span class="badge bg-success fs-6 px-3 py-2"><i class="ri-verified-badge-fill me-1"></i> Full Registration</span>
                 {% elif application.status == 'PROVISIONAL_REGISTRATION' %}
-                    <span class="badge bg-primary fs-6 px-3 py-2"><i class="bi bi-clock-history me-1"></i> Provisional Registration</span>
+                    <span class="badge bg-primary fs-6 px-3 py-2"><i class="ri-history-line me-1"></i> Provisional Registration</span>
                 {% elif application.status == 'CONDITIONS_APPLIED' %}
-                    <span class="badge bg-warning text-dark fs-6 px-3 py-2"><i class="bi bi-exclamation-triangle-fill me-1"></i> Conditions for Improvement</span>
+                    <span class="badge bg-warning text-dark fs-6 px-3 py-2"><i class="ri-error-warning-fill me-1"></i> Conditions for Improvement</span>
                 {% elif application.status == 'REJECTED' %}
-                    <span class="badge bg-danger fs-6 px-3 py-2"><i class="bi bi-x-circle-fill me-1"></i> Rejected</span>
+                    <span class="badge bg-danger fs-6 px-3 py-2"><i class="ri-close-circle-fill me-1"></i> Rejected</span>
                 {% elif application.status == 'UNDER_REVIEW' %}
-                    <span class="badge bg-info text-dark fs-6 px-3 py-2"><i class="bi bi-search me-1"></i> Under Review</span>
+                    <span class="badge bg-info text-dark fs-6 px-3 py-2"><i class="ri-search-line me-1"></i> Under Review</span>
                 {% else %}
                     <span class="badge bg-secondary fs-6 px-3 py-2">Pending Review</span>
                 {% endif %}
@@ -40,27 +40,27 @@
         <ul class="nav nav-pills nav-fill bg-white shadow-sm rounded p-2 mb-4" id="applicationTabs" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active fw-bold" id="step1-tab" data-bs-toggle="tab" data-bs-target="#step1" type="button" role="tab">
-                    <i class="bi bi-capsule me-1"></i> Basic Info
+                    <i class="ri-capsule-line me-1"></i> Basic Info
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link fw-bold" id="step2-tab" data-bs-toggle="tab" data-bs-target="#step2" type="button" role="tab">
-                    <i class="bi bi-tree me-1"></i> Ingredients
+                    <i class="ri-plant-line me-1"></i> Ingredients
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link fw-bold" id="step3-tab" data-bs-toggle="tab" data-bs-target="#step3" type="button" role="tab">
-                    <i class="bi bi-gear-fill me-1"></i> Production
+                    <i class="ri-settings-3-fill me-1"></i> Production
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link fw-bold" id="step4-tab" data-bs-toggle="tab" data-bs-target="#step4" type="button" role="tab">
-                    <i class="bi bi-shield-check me-1"></i> Usage
+                    <i class="ri-shield-check-line me-1"></i> Usage
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link fw-bold" id="step5-tab" data-bs-toggle="tab" data-bs-target="#step5" type="button" role="tab">
-                    <i class="bi bi-paperclip me-1"></i> Files
+                    <i class="ri-attachment-2 me-1"></i> Files
                 </button>
             </li>
         </ul>
@@ -73,7 +73,7 @@
                 <!-- Applicant Skills -->
                 <div class="card shadow-sm border-0 mb-4 border-top border-secondary border-4">
                     <div class="card-header bg-white pt-3 pb-0 border-0">
-                        <h5 class="fw-bold mb-0 text-secondary"><i class="bi bi-mortarboard me-2"></i>Applicant Traditional Medicine Skills</h5>
+                        <h5 class="fw-bold mb-0 text-secondary"><i class="ri-graduation-cap-line me-2"></i>Applicant Traditional Medicine Skills</h5>
                     </div>
                     <div class="card-body">
                         <div class="row g-4">
@@ -92,7 +92,7 @@
                 <!-- Medicine Details -->
                 <div class="card shadow-sm border-0 mb-4 border-top border-primary border-4">
                     <div class="card-header bg-white pt-3 pb-0 border-0">
-                        <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-capsule me-2"></i>Medicine Information & Appearance</h5>
+                        <h5 class="fw-bold mb-0 text-primary"><i class="ri-capsule-line me-2"></i>Medicine Information & Appearance</h5>
                     </div>
                     <div class="card-body">
                         <div class="row g-4">
@@ -139,7 +139,7 @@
 
                 <!-- Navigation Buttons -->
                 <div class="d-flex justify-content-end mb-4">
-                    <button type="button" class="btn btn-primary px-4 py-2 fw-bold shadow-sm" onclick="document.getElementById('step2-tab').click(); window.scrollTo(0, 0);">Next: Ingredients <i class="bi bi-arrow-right ms-1"></i></button>
+                    <button type="button" class="btn btn-primary px-4 py-2 fw-bold shadow-sm" onclick="document.getElementById('step2-tab').click(); window.scrollTo(0, 0);">Next: Ingredients <i class="ri-arrow-right-line ms-1"></i></button>
                 </div>
             </div>
 
@@ -147,7 +147,7 @@
             <div class="tab-pane fade" id="step2" role="tabpanel">
                 <div class="card shadow-sm border-0 mb-4 border-top border-success border-4">
                     <div class="card-header bg-white pt-3 pb-0 border-0">
-                        <h5 class="fw-bold mb-0 text-success"><i class="bi bi-list-check me-2"></i>Ingredients Overview</h5>
+                        <h5 class="fw-bold mb-0 text-success"><i class="ri-list-check-2 me-2"></i>Ingredients Overview</h5>
                     </div>
                     <div class="card-body">
                         <div class="row g-4">
@@ -168,7 +168,7 @@
                 <!-- Raw Materials Info -->
                 <div class="card shadow-sm border-0 mb-4 border-top border-success border-4">
                     <div class="card-header bg-white pt-3 pb-0 border-0">
-                        <h5 class="fw-bold mb-0 text-success"><i class="bi bi-tree me-2"></i>Raw Material Sources</h5>
+                        <h5 class="fw-bold mb-0 text-success"><i class="ri-plant-line me-2"></i>Raw Material Sources</h5>
                     </div>
                     <div class="card-body">
                         <div class="row g-4">
@@ -196,8 +196,8 @@
 
                 <!-- Navigation Buttons -->
                 <div class="d-flex justify-content-between mb-4">
-                    <button type="button" class="btn btn-outline-secondary px-4 py-2 fw-bold shadow-sm" onclick="document.getElementById('step1-tab').click(); window.scrollTo(0, 0);"><i class="bi bi-arrow-left me-1"></i> Previous</button>
-                    <button type="button" class="btn btn-primary px-4 py-2 fw-bold shadow-sm" onclick="document.getElementById('step3-tab').click(); window.scrollTo(0, 0);">Next: Production <i class="bi bi-arrow-right ms-1"></i></button>
+                    <button type="button" class="btn btn-outline-secondary px-4 py-2 fw-bold shadow-sm" onclick="document.getElementById('step1-tab').click(); window.scrollTo(0, 0);"><i class="ri-arrow-left-line me-1"></i> Previous</button>
+                    <button type="button" class="btn btn-primary px-4 py-2 fw-bold shadow-sm" onclick="document.getElementById('step3-tab').click(); window.scrollTo(0, 0);">Next: Production <i class="ri-arrow-right-line ms-1"></i></button>
                 </div>
             </div>
 
@@ -206,7 +206,7 @@
                 <!-- Manufacturing Information -->
                 <div class="card shadow-sm border-0 mb-4 border-top border-warning border-4">
                     <div class="card-header bg-white pt-3 pb-0 border-0">
-                        <h5 class="fw-bold mb-0 text-warning"><i class="bi bi-gear-fill me-2"></i>Manufacturing Information</h5>
+                        <h5 class="fw-bold mb-0 text-warning"><i class="ri-settings-3-fill me-2"></i>Manufacturing Information</h5>
                     </div>
                     <div class="card-body">
                         <div class="row g-4">
@@ -260,8 +260,8 @@
 
                 <!-- Navigation Buttons -->
                 <div class="d-flex justify-content-between mb-4">
-                    <button type="button" class="btn btn-outline-secondary px-4 py-2 fw-bold shadow-sm" onclick="document.getElementById('step2-tab').click(); window.scrollTo(0, 0);"><i class="bi bi-arrow-left me-1"></i> Previous</button>
-                    <button type="button" class="btn btn-primary px-4 py-2 fw-bold shadow-sm" onclick="document.getElementById('step4-tab').click(); window.scrollTo(0, 0);">Next: Usage <i class="bi bi-arrow-right ms-1"></i></button>
+                    <button type="button" class="btn btn-outline-secondary px-4 py-2 fw-bold shadow-sm" onclick="document.getElementById('step2-tab').click(); window.scrollTo(0, 0);"><i class="ri-arrow-left-line me-1"></i> Previous</button>
+                    <button type="button" class="btn btn-primary px-4 py-2 fw-bold shadow-sm" onclick="document.getElementById('step4-tab').click(); window.scrollTo(0, 0);">Next: Usage <i class="ri-arrow-right-line ms-1"></i></button>
                 </div>
             </div>
 
@@ -270,7 +270,7 @@
                 <!-- Usage & Safety -->
                 <div class="card shadow-sm border-0 mb-4 border-top border-info border-4">
                     <div class="card-header bg-white pt-3 pb-0 border-0">
-                        <h5 class="fw-bold mb-0 text-info"><i class="bi bi-shield-check me-2"></i>Usage & Safety</h5>
+                        <h5 class="fw-bold mb-0 text-info"><i class="ri-shield-check-line me-2"></i>Usage & Safety</h5>
                     </div>
                     <div class="card-body">
                         <div class="row g-4">
@@ -308,8 +308,8 @@
 
                 <!-- Navigation Buttons -->
                 <div class="d-flex justify-content-between mb-4">
-                    <button type="button" class="btn btn-outline-secondary px-4 py-2 fw-bold shadow-sm" onclick="document.getElementById('step3-tab').click(); window.scrollTo(0, 0);"><i class="bi bi-arrow-left me-1"></i> Previous</button>
-                    <button type="button" class="btn btn-primary px-4 py-2 fw-bold shadow-sm" onclick="document.getElementById('step5-tab').click(); window.scrollTo(0, 0);">Next: Files <i class="bi bi-arrow-right ms-1"></i></button>
+                    <button type="button" class="btn btn-outline-secondary px-4 py-2 fw-bold shadow-sm" onclick="document.getElementById('step3-tab').click(); window.scrollTo(0, 0);"><i class="ri-arrow-left-line me-1"></i> Previous</button>
+                    <button type="button" class="btn btn-primary px-4 py-2 fw-bold shadow-sm" onclick="document.getElementById('step5-tab').click(); window.scrollTo(0, 0);">Next: Files <i class="ri-arrow-right-line ms-1"></i></button>
                 </div>
             </div>
 
@@ -318,14 +318,14 @@
                 <!-- Attachments -->
                 <div class="card shadow-sm border-0 mb-4 border-top border-secondary border-4">
                     <div class="card-header bg-white pt-3 pb-0 border-0">
-                        <h5 class="fw-bold mb-0 text-secondary"><i class="bi bi-paperclip me-2"></i>Uploaded Attachments</h5>
+                        <h5 class="fw-bold mb-0 text-secondary"><i class="ri-attachment-2 me-2"></i>Uploaded Attachments</h5>
                     </div>
                     <div class="card-body">
                         <div class="row g-3">
                             {% for label in application.label_attachments.all %}
                             <div class="col-md-6">
                                 <div class="border rounded p-3 d-flex align-items-center bg-light">
-                                    <i class="bi bi-file-earmark-image fs-3 text-primary me-3"></i>
+                                    <i class="ri-file-image-line fs-3 text-primary me-3"></i>
                                     <div>
                                         <h6 class="mb-1">Sample Label {{ forloop.counter }}</h6>
                                         <button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ label.file.url }}" data-file-name="Sample Label {{ forloop.counter }}" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button>
@@ -337,7 +337,7 @@
                             {% if application.statement_of_efficacy %}
                             <div class="col-md-6">
                                 <div class="border rounded p-3 d-flex align-items-center bg-light">
-                                    <i class="bi bi-file-earmark-text fs-3 text-primary me-3"></i>
+                                    <i class="ri-file-text-line fs-3 text-primary me-3"></i>
                                     <div>
                                         <h6 class="mb-1">Statement of Efficacy</h6>
                                         <button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.statement_of_efficacy.url }}" data-file-name="Statement of Efficacy" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button>
@@ -349,7 +349,7 @@
                             {% if application.literature_review %}
                             <div class="col-md-6">
                                 <div class="border rounded p-3 d-flex align-items-center bg-light">
-                                    <i class="bi bi-file-earmark-pdf fs-3 text-primary me-3"></i>
+                                    <i class="ri-file-pdf-2-line fs-3 text-primary me-3"></i>
                                     <div>
                                         <h6 class="mb-1">Literature Review</h6>
                                         <button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.literature_review.url }}" data-file-name="Literature Review" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button>
@@ -361,7 +361,7 @@
                             {% if application.tahpc_certificate %}
                             <div class="col-md-6">
                                 <div class="border rounded p-3 d-flex align-items-center bg-light">
-                                    <i class="bi bi-patch-check fs-3 text-primary me-3"></i>
+                                    <i class="ri-verified-badge-line fs-3 text-primary me-3"></i>
                                     <div>
                                         <h6 class="mb-1">TAHPC Certificate</h6>
                                         <button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.tahpc_certificate.url }}" data-file-name="TAHPC Certificate" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button>
@@ -373,7 +373,7 @@
                             {% if application.ingredients_info_doc %}
                             <div class="col-md-6">
                                 <div class="border rounded p-3 d-flex align-items-center bg-light">
-                                    <i class="bi bi-file-earmark-text fs-3 text-primary me-3"></i>
+                                    <i class="ri-file-text-line fs-3 text-primary me-3"></i>
                                     <div>
                                         <h6 class="mb-1">Ingredients Info Doc</h6>
                                         <button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.ingredients_info_doc.url }}" data-file-name="Ingredients Info Doc" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button>
@@ -385,7 +385,7 @@
                             {% if application.medicine_photos %}
                             <div class="col-md-6">
                                 <div class="border rounded p-3 d-flex align-items-center bg-light">
-                                    <i class="bi bi-images fs-3 text-primary me-3"></i>
+                                    <i class="ri-image-2-line fs-3 text-primary me-3"></i>
                                     <div>
                                         <h6 class="mb-1">Medicine Photos</h6>
                                         <button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.medicine_photos.url }}" data-file-name="Medicine Photos" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button>
@@ -397,7 +397,7 @@
                             {% if application.instructions_doc %}
                             <div class="col-md-6">
                                 <div class="border rounded p-3 d-flex align-items-center bg-light">
-                                    <i class="bi bi-file-earmark-text fs-3 text-primary me-3"></i>
+                                    <i class="ri-file-text-line fs-3 text-primary me-3"></i>
                                     <div>
                                         <h6 class="mb-1">Instructions for Use Doc</h6>
                                         <button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.instructions_doc.url }}" data-file-name="Instructions for Use" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button>
@@ -410,67 +410,67 @@
                                 <div class="col-12 mt-4"><h6 class="fw-bold border-bottom pb-2">Category II Laboratory Reports</h6></div>
                                 
                                 {% if application.scientific_name_report %}
-                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="bi bi-file-earmark-medical fs-3 text-primary me-3"></i><div><h6 class="mb-1">Scientific Name Report</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.scientific_name_report.url }}" data-file-name="Scientific Name Report" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
+                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="ri-file-list-3-line fs-3 text-primary me-3"></i><div><h6 class="mb-1">Scientific Name Report</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.scientific_name_report.url }}" data-file-name="Scientific Name Report" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
                                 {% endif %}
                                 
                                 {% if application.heavy_metals_report %}
-                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="bi bi-file-earmark-medical fs-3 text-primary me-3"></i><div><h6 class="mb-1">Heavy Metals Report</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.heavy_metals_report.url }}" data-file-name="Heavy Metals Report" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
+                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="ri-file-list-3-line fs-3 text-primary me-3"></i><div><h6 class="mb-1">Heavy Metals Report</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.heavy_metals_report.url }}" data-file-name="Heavy Metals Report" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
                                 {% endif %}
                                 
                                 {% if application.pesticides_report %}
-                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="bi bi-file-earmark-medical fs-3 text-primary me-3"></i><div><h6 class="mb-1">Pesticides Report</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.pesticides_report.url }}" data-file-name="Pesticides Report" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
+                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="ri-file-list-3-line fs-3 text-primary me-3"></i><div><h6 class="mb-1">Pesticides Report</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.pesticides_report.url }}" data-file-name="Pesticides Report" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
                                 {% endif %}
                                 
                                 {% if application.toxic_chemicals_report %}
-                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="bi bi-file-earmark-medical fs-3 text-primary me-3"></i><div><h6 class="mb-1">Toxic Chemicals Report</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.toxic_chemicals_report.url }}" data-file-name="Toxic Chemicals Report" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
+                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="ri-file-list-3-line fs-3 text-primary me-3"></i><div><h6 class="mb-1">Toxic Chemicals Report</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.toxic_chemicals_report.url }}" data-file-name="Toxic Chemicals Report" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
                                 {% endif %}
                                 
                                 {% if application.conventional_drugs_report %}
-                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="bi bi-file-earmark-medical fs-3 text-primary me-3"></i><div><h6 class="mb-1">Conventional Drugs Report</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.conventional_drugs_report.url }}" data-file-name="Conventional Drugs Report" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
+                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="ri-file-list-3-line fs-3 text-primary me-3"></i><div><h6 class="mb-1">Conventional Drugs Report</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.conventional_drugs_report.url }}" data-file-name="Conventional Drugs Report" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
                                 {% endif %}
                                 
                                 {% if application.foreign_matter_report %}
-                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="bi bi-file-earmark-medical fs-3 text-primary me-3"></i><div><h6 class="mb-1">Foreign Matter Report</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.foreign_matter_report.url }}" data-file-name="Foreign Matter Report" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
+                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="ri-file-list-3-line fs-3 text-primary me-3"></i><div><h6 class="mb-1">Foreign Matter Report</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.foreign_matter_report.url }}" data-file-name="Foreign Matter Report" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
                                 {% endif %}
                                 
                                 {% if application.microbes_report %}
-                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="bi bi-file-earmark-medical fs-3 text-primary me-3"></i><div><h6 class="mb-1">Microbes Report</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.microbes_report.url }}" data-file-name="Microbes Report" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
+                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="ri-file-list-3-line fs-3 text-primary me-3"></i><div><h6 class="mb-1">Microbes Report</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.microbes_report.url }}" data-file-name="Microbes Report" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
                                 {% endif %}
                                 
                                 {% if application.aflatoxin_report %}
-                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="bi bi-file-earmark-medical fs-3 text-primary me-3"></i><div><h6 class="mb-1">Aflatoxin Report</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.aflatoxin_report.url }}" data-file-name="Aflatoxin Report" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
+                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="ri-file-list-3-line fs-3 text-primary me-3"></i><div><h6 class="mb-1">Aflatoxin Report</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.aflatoxin_report.url }}" data-file-name="Aflatoxin Report" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
                                 {% endif %}
                                 
                                 {% if application.toxicity_report %}
-                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="bi bi-file-earmark-medical fs-3 text-primary me-3"></i><div><h6 class="mb-1">Toxicity Results</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.toxicity_report.url }}" data-file-name="Toxicity Results" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
+                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="ri-file-list-3-line fs-3 text-primary me-3"></i><div><h6 class="mb-1">Toxicity Results</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.toxicity_report.url }}" data-file-name="Toxicity Results" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
                                 {% endif %}
                                 
                                 {% if application.stability_report %}
-                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="bi bi-file-earmark-medical fs-3 text-primary me-3"></i><div><h6 class="mb-1">Stability Report</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.stability_report.url }}" data-file-name="Stability Report" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
+                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="ri-file-list-3-line fs-3 text-primary me-3"></i><div><h6 class="mb-1">Stability Report</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.stability_report.url }}" data-file-name="Stability Report" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
                                 {% endif %}
                                 
                                 {% if application.moisture_analysis_report %}
-                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="bi bi-file-earmark-medical fs-3 text-primary me-3"></i><div><h6 class="mb-1">Moisture Analysis</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.moisture_analysis_report.url }}" data-file-name="Moisture Analysis" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
+                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="ri-file-list-3-line fs-3 text-primary me-3"></i><div><h6 class="mb-1">Moisture Analysis</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.moisture_analysis_report.url }}" data-file-name="Moisture Analysis" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
                                 {% endif %}
                                 
                                 {% if application.ph_analysis_report %}
-                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="bi bi-file-earmark-medical fs-3 text-primary me-3"></i><div><h6 class="mb-1">pH Analysis</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.ph_analysis_report.url }}" data-file-name="pH Analysis" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
+                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="ri-file-list-3-line fs-3 text-primary me-3"></i><div><h6 class="mb-1">pH Analysis</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.ph_analysis_report.url }}" data-file-name="pH Analysis" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
                                 {% endif %}
                                 
                                 {% if application.uniformity_test_report %}
-                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="bi bi-file-earmark-medical fs-3 text-primary me-3"></i><div><h6 class="mb-1">Uniformity Tests</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.uniformity_test_report.url }}" data-file-name="Uniformity Tests" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
+                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="ri-file-list-3-line fs-3 text-primary me-3"></i><div><h6 class="mb-1">Uniformity Tests</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.uniformity_test_report.url }}" data-file-name="Uniformity Tests" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
                                 {% endif %}
                                 
                                 {% if application.dissolution_test_report %}
-                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="bi bi-file-earmark-medical fs-3 text-primary me-3"></i><div><h6 class="mb-1">Dissolution Tests</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.dissolution_test_report.url }}" data-file-name="Dissolution Tests" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
+                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="ri-file-list-3-line fs-3 text-primary me-3"></i><div><h6 class="mb-1">Dissolution Tests</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.dissolution_test_report.url }}" data-file-name="Dissolution Tests" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
                                 {% endif %}
                                 
                                 {% if application.clinical_observation_report %}
-                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="bi bi-file-earmark-medical fs-3 text-primary me-3"></i><div><h6 class="mb-1">Clinical Observation</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.clinical_observation_report.url }}" data-file-name="Clinical Observation" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
+                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="ri-file-list-3-line fs-3 text-primary me-3"></i><div><h6 class="mb-1">Clinical Observation</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.clinical_observation_report.url }}" data-file-name="Clinical Observation" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
                                 {% endif %}
                                 
                                 {% if application.manufacturing_flow_chart %}
-                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="bi bi-diagram-3 fs-3 text-primary me-3"></i><div><h6 class="mb-1">Manufacturing Flow Chart</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.manufacturing_flow_chart.url }}" data-file-name="Manufacturing Flow Chart" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
+                                <div class="col-md-6"><div class="border rounded p-3 d-flex align-items-center bg-light"><i class="ri-organization-chart fs-3 text-primary me-3"></i><div><h6 class="mb-1">Manufacturing Flow Chart</h6><button type="button" class="btn btn-sm btn-outline-primary doc-view-btn" data-file-url="{{ application.manufacturing_flow_chart.url }}" data-file-name="Manufacturing Flow Chart" data-bs-toggle="modal" data-bs-target="#fileViewerModal">View File</button></div></div></div>
                                 {% endif %}
                             {% endif %}
                             
@@ -483,18 +483,18 @@
                                         <div class="border rounded p-3 bg-light border-success border-2 shadow-sm mb-3">
                                             <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
                                                 <div class="d-flex align-items-center">
-                                                    <i class="bi bi-shield-check fs-3 text-success me-3"></i>
+                                                    <i class="ri-shield-check-line fs-3 text-success me-3"></i>
                                                     <div>
                                                         <h6 class="mb-1">Inspection by {% for i in inspection.assigned_inspectors.all %}{{ i.display_name }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</h6>
                                                         <p class="small text-muted mb-0">Completed on: {{ inspection.updated_at|date:"M d, Y" }}</p>
                                                     </div>
                                                 </div>
                                                 <button type="button" class="btn btn-sm btn-outline-success doc-view-btn" data-file-url="{{ inspection.report_file.url }}" data-file-name="Inspection Report - {% for i in inspection.assigned_inspectors.all %}{{ i.display_name }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}" data-bs-toggle="modal" data-bs-target="#fileViewerModal">
-                                                    <i class="bi bi-eye me-1"></i> View Report
+                                                    <i class="ri-eye-line me-1"></i> View Report
                                                 </button>
                                             </div>
                                             
-                                            <h6 class="fw-bold text-dark small mb-2"><i class="bi bi-card-checklist me-1"></i> Checklist Summary</h6>
+                                            <h6 class="fw-bold text-dark small mb-2"><i class="ri-list-check-3 me-1"></i> Checklist Summary</h6>
                                             <div class="row g-3">
                                                 {% if inspection.check_manufacturing_area and inspection.manufacturing_area_remarks %}
                                                 <div class="col-md-6">
@@ -554,7 +554,7 @@
                             
                             {% if not application.label_attachments.exists and not application.statement_of_efficacy and not application.literature_review and not application.tahpc_certificate and not application.ingredients_info_doc and not application.medicine_photos and not application.instructions_doc and not application.scientific_name_report %}
                             <div class="col-12 text-center text-muted py-4">
-                                <i class="bi bi-folder-x fs-1 d-block mb-2"></i>
+                                <i class="ri-folder-reduce-line fs-1 d-block mb-2"></i>
                                 No attachments were uploaded with this application.
                             </div>
                             {% endif %}
@@ -564,7 +564,7 @@
 
                 <!-- Navigation Buttons -->
                 <div class="d-flex justify-content-start mb-4">
-                    <button type="button" class="btn btn-outline-secondary px-4 py-2 fw-bold shadow-sm" onclick="document.getElementById('step4-tab').click(); window.scrollTo(0, 0);"><i class="bi bi-arrow-left me-1"></i> Previous: Usage</button>
+                    <button type="button" class="btn btn-outline-secondary px-4 py-2 fw-bold shadow-sm" onclick="document.getElementById('step4-tab').click(); window.scrollTo(0, 0);"><i class="ri-arrow-left-line me-1"></i> Previous: Usage</button>
                 </div>
             </div>
 
@@ -576,15 +576,15 @@
         <!-- Applicant Profile Card -->
         <div class="card shadow-sm border-0 mb-4">
             <div class="card-header bg-white py-3 border-bottom">
-                <h6 class="fw-bold mb-0"><i class="bi bi-person-badge me-2 text-secondary"></i>Applicant Details</h6>
+                <h6 class="fw-bold mb-0"><i class="ri-profile-line me-2 text-secondary"></i>Applicant Details</h6>
             </div>
             <div class="card-body">
                 <div class="d-flex align-items-center mb-4">
                     <div class="bg-secondary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
                         {% if 'Company Applicant' in application.applicant.all_roles %}
-                            <i class="bi bi-building text-secondary fs-4"></i>
+                            <i class="ri-building-line text-secondary fs-4"></i>
                         {% else %}
-                            <i class="bi bi-person-fill text-secondary fs-4"></i>
+                            <i class="ri-user-fill text-secondary fs-4"></i>
                         {% endif %}
                     </div>
                     <div>
@@ -601,11 +601,11 @@
                 
                 <ul class="list-group list-group-flush mb-0">
                     <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
-                        <span class="text-muted small"><i class="bi bi-envelope me-2"></i>Email</span>
+                        <span class="text-muted small"><i class="ri-mail-line me-2"></i>Email</span>
                         <span class="fw-medium text-break text-end ms-2">{{ application.applicant.email }}</span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
-                        <span class="text-muted small"><i class="bi bi-telephone me-2"></i>Phone</span>
+                        <span class="text-muted small"><i class="ri-phone-line me-2"></i>Phone</span>
                         <span class="fw-medium">
                             {% if 'Company Applicant' in application.applicant.all_roles %}
                                 {{ application.applicant.contact_phone|default:"-" }}
@@ -615,7 +615,7 @@
                         </span>
                     </li>
                     <li class="list-group-item px-0 d-flex justify-content-between align-items-center border-bottom-0 pb-0">
-                        <span class="text-muted small"><i class="bi bi-geo-alt me-2"></i>Region</span>
+                        <span class="text-muted small"><i class="ri-map-pin-line me-2"></i>Region</span>
                         <span class="fw-medium">
                             {% if 'Company Applicant' in application.applicant.all_roles %}
                                 {{ application.applicant.applicant_region|default:"-" }}
@@ -628,7 +628,7 @@
             </div>
             <div class="card-footer bg-light p-3 border-top text-center">
                 <a href="{% url 'users:staff_registration_detail' application.applicant.pk %}" class="btn btn-sm btn-outline-secondary w-100" target="_blank">
-                    <i class="bi bi-box-arrow-up-right me-1"></i> View Full Applicant Profile
+                    <i class="ri-external-link-line me-1"></i> View Full Applicant Profile
                 </a>
             </div>
         </div>
@@ -636,7 +636,7 @@
         <!-- Scientific Evaluation Form -->
         <div class="card shadow-sm border-0 mb-4 sticky-top" style="top: 20px;">
             <div class="card-header bg-dark text-white py-3 border-bottom-0">
-                <h6 class="fw-bold mb-0"><i class="bi bi-clipboard2-check me-2"></i>Scientific Evaluation & Actions</h6>
+                <h6 class="fw-bold mb-0"><i class="ri-clipboard-line me-2"></i>Scientific Evaluation & Actions</h6>
             </div>
             <div class="card-body">
                 <form method="post" action="{% url 'medicines:staff_scientific_detail' application.pk %}">
@@ -700,7 +700,7 @@
                     <h6 class="fw-bold text-primary mb-3 mt-4 border-bottom pb-2">Final Comments & Action</h6>
                     
                     <div class="mb-4 bg-light p-3 rounded border">
-                        <label class="form-label fw-bold text-muted small text-uppercase mb-2"><i class="bi bi-list-check me-1"></i> {{ evaluation_form.sections_to_revise.label }}</label>
+                        <label class="form-label fw-bold text-muted small text-uppercase mb-2"><i class="ri-list-check-2 me-1"></i> {{ evaluation_form.sections_to_revise.label }}</label>
                         <div class="mb-2">
                             {% for checkbox in evaluation_form.sections_to_revise %}
                                 <div class="form-check">
@@ -725,14 +725,14 @@
                     {% endif %}
                     <div class="d-grid gap-2">
                         <button type="submit" name="action" value="provisional" class="btn btn-primary fw-bold py-2">
-                            <i class="bi bi-clock-history me-1"></i> Give Provisional &amp; Request {% if application.application_type == 'CATEGORY_II' %}Registration{% else %}Listing{% endif %} Fee
+                            <i class="ri-history-line me-1"></i> Give Provisional &amp; Request {% if application.application_type == 'CATEGORY_II' %}Registration{% else %}Listing{% endif %} Fee
                         </button>
                         <div class="d-flex gap-2">
                             <button type="submit" name="action" value="conditions" class="btn btn-warning text-dark fw-bold py-2 w-50">
-                                <i class="bi bi-exclamation-triangle-fill me-1"></i> Apply Conditions
+                                <i class="ri-error-warning-fill me-1"></i> Apply Conditions
                             </button>
                             <button type="submit" name="action" value="reject" class="btn btn-danger fw-bold py-2 w-50">
-                                <i class="bi bi-x-circle-fill me-1"></i> Reject with Recommendations
+                                <i class="ri-close-circle-fill me-1"></i> Reject with Recommendations
                             </button>
                         </div>
                     </div>
@@ -755,11 +755,11 @@
         <div class="modal-content" style="height: 85vh;">
             <div class="modal-header bg-primary text-white py-2">
                 <h6 class="modal-title fw-bold mb-0" id="fileViewerModalLabel">
-                    <i class="bi bi-file-earmark-text me-2"></i><span id="fileViewerFileName">Document</span>
+                    <i class="ri-file-text-line me-2"></i><span id="fileViewerFileName">Document</span>
                 </h6>
                 <div>
                     <a id="fileViewerDownloadLink" href="#" target="_blank" class="btn btn-sm btn-outline-light me-2" title="Open in new tab">
-                        <i class="bi bi-box-arrow-up-right"></i>
+                        <i class="ri-external-link-line"></i>
                     </a>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>

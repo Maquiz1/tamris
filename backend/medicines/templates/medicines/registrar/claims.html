@@ -3,7 +3,7 @@
 {% block content %}
 <div class="app-body">
     {% url 'medicines:registrar_dashboard' as back %}
-    {% include 'medicines/registrar/_page_header.html' with icon="ri-links-line" heading="Link Requests" subheading="Applicants who registered on their own and asked to take over records entered from paper." back_url=back %}
+    {% include 'medicines/registrar/_page_header.html' with chip="Registrar" icon="ri-links-line" heading="Link Requests" subheading="Applicants who registered on their own and asked to take over records entered from paper." back_url=back back_label="Registrar desk" %}
     <div class="card shadow-sm border-0">
         <div class="card-body p-0">
             <div class="table-responsive">

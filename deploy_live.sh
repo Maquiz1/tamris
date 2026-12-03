@@ -77,6 +77,8 @@ echo "Backups: $BACKUP_DIR (db_$STAMP.dump, media_$STAMP.tar.gz)"
 echo
 echo "Renewal reminders run once a day. If not set up yet, add this line with 'crontab -e':"
 echo "  0 7 * * * cd $(pwd) && docker compose exec -T web python manage.py send_renewal_reminders >> $BACKUP_DIR/reminders.log 2>&1"
+echo "Monthly summaries go out on the 1st of each month. If not set up yet, also add:"
+echo "  0 7 1 * * cd $(pwd) && docker compose exec -T web python manage.py send_monthly_summaries >> $BACKUP_DIR/monthly.log 2>&1"
 echo
 echo "To roll back the code:    git checkout \$(cat $BACKUP_DIR/commit_$STAMP.txt) && docker compose build web && docker compose up -d"
 echo "To restore the database:  docker compose exec -T db sh -c 'pg_restore --clean --if-exists -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\"' < $BACKUP_DIR/db_$STAMP.dump"

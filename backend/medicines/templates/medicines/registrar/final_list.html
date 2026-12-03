@@ -3,7 +3,7 @@
 {% block content %}
 <div class="app-body">
     {% url 'medicines:registrar_dashboard' as back %}
-    {% include 'medicines/registrar/_page_header.html' with icon="ri-quill-pen-line" heading="Final Approvals" subheading="Applications whose final fee has been verified. Approving issues the certificate and its number." back_url=back %}
+    {% include 'medicines/registrar/_page_header.html' with chip="Registrar" icon="ri-quill-pen-line" heading="Final Approvals" subheading="Applications whose final fee has been verified. Approving issues the certificate and its number." back_url=back back_label="Registrar desk" %}
     <div class="mb-3">
         <a href="?show=pending" class="btn btn-sm rounded-pill px-3 {% if show != 'decided' %}btn-primary{% else %}btn-outline-primary{% endif %}">Waiting</a>
         <a href="?show=decided" class="btn btn-sm rounded-pill px-3 {% if show == 'decided' %}btn-primary{% else %}btn-outline-primary{% endif %}">Decided</a>

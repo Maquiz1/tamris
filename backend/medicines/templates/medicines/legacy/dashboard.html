@@ -2,7 +2,7 @@
 {% block title %}Legacy Records - TAMRIS{% endblock %}
 {% block content %}
 <div class="app-body">
-    {% include 'medicines/registrar/_page_header.html' with icon="ri-archive-drawer-line" heading="Legacy Records" subheading="Completed records from before TAMRIS: listed, registered, expired and rejected medicines. Certificates are checked by a Registrar before they become active." %}
+    {% include 'medicines/registrar/_page_header.html' with chip="Paper records" icon="ri-archive-drawer-line" heading="Legacy Records" subheading="Completed records from before TAMRIS: listed, registered, expired and rejected medicines. Certificates are checked by a Registrar before they become active." %}
     <div class="row gx-3 mb-3">
         <div class="col-6 col-md mb-2"><a href="?show=all" class="card shadow-sm border-0 text-decoration-none {% if show == 'all' %}border border-primary{% endif %}"><div class="card-body py-3"><div class="small text-muted">All</div><div class="fs-4 fw-bold">{{ counts.total }}</div></div></a></div>
         <div class="col-6 col-md mb-2"><a href="?show=pending" class="card shadow-sm border-0 text-decoration-none"><div class="card-body py-3"><div class="small text-muted">Waiting for Registrar</div><div class="fs-4 fw-bold text-warning">{{ counts.pending }}</div></div></a></div>

@@ -1,52 +1,42 @@
 {% extends 'base.html' %}
 
-{% block title %}Review Applications - TAMRIS{% endblock %}
+{% block title %}Scientific Evaluation - TAMRIS{% endblock %}
 
 {% block content %}
-<div class="row mt-4">
+<div class="app-body">
+<div class="row">
     <div class="col-12">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <a href="{% url 'users:dashboard' %}" class="text-decoration-none text-muted mb-2 d-block">
-                    <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
-                </a>
-                <h2>{% if list_filter == 'pending' %}Scientific Evaluation Queue{% else %}All Scientific Evaluations{% endif %}</h2>
-                <p class="text-muted mb-0">{% if list_filter == 'pending' %}Evaluate applications that have passed preliminary screening.{% else %}Full history of all scientifically evaluated applications.{% endif %}</p>
-            </div>
-            <span class="badge bg-primary rounded-pill px-3 py-2">
-                {{ total_applications }} {% if list_filter == 'pending' %}Pending Applications{% else %}Total Applications{% endif %}
-            </span>
-        </div>
+        {% if list_filter == 'pending' %}{% include 'partials/page_hero.html' with heading="Scientific evaluation" chip="Evaluation" icon="ri-flask-line" subheading="Evaluate applications that passed preliminary screening (and inspection, for Category II)." stat=total_applications stat_label="waiting" %}{% else %}{% include 'partials/page_hero.html' with heading="Scientific evaluations" chip="Evaluation" icon="ri-flask-line" subheading="Applications at each stage after preliminary screening." stat=total_applications stat_label="in this list" %}{% endif %}
         
         <!-- Navigation Tabs -->
         <ul class="nav nav-pills nav-fill mb-4 bg-white shadow-sm rounded p-2">
             <li class="nav-item">
                 <a class="nav-link fw-bold {% if list_filter == 'pending' %}active{% else %}text-muted{% endif %}" href="?filter=pending">
-                    <i class="bi bi-hourglass-split me-1"></i> Pending Evaluation
+                    <i class="ri-hourglass-line me-1"></i> Pending Evaluation
                     {% if pending_count %}<span class="badge {% if list_filter == 'pending' %}bg-white text-primary{% else %}bg-primary{% endif %} ms-1 rounded-pill">{{ pending_count }}</span>{% endif %}
                 </a>
             </li>
             <li class="nav-item">
                 <a class="nav-link fw-bold {% if list_filter == 'payment' %}active{% else %}text-muted{% endif %}" href="?filter=payment">
-                    <i class="bi bi-cash-coin me-1"></i> Awaiting Payment
+                    <i class="ri-money-dollar-circle-line me-1"></i> Awaiting Payment
                     {% if payment_count %}<span class="badge {% if list_filter == 'payment' %}bg-white text-warning{% else %}bg-warning text-dark{% endif %} ms-1 rounded-pill">{{ payment_count }}</span>{% endif %}
                 </a>
             </li>
             <li class="nav-item">
                 <a class="nav-link fw-bold {% if list_filter == 'final' %}active{% else %}text-muted{% endif %}" href="?filter=final">
-                    <i class="bi bi-patch-check me-1"></i> Final Approval
+                    <i class="ri-verified-badge-line me-1"></i> Final Approval
                     {% if final_count %}<span class="badge {% if list_filter == 'final' %}bg-white text-success{% else %}bg-success{% endif %} ms-1 rounded-pill">{{ final_count }}</span>{% endif %}
                 </a>
             </li>
             <li class="nav-item">
                 <a class="nav-link fw-bold {% if list_filter == 'approved' %}active{% else %}text-muted{% endif %}" href="?filter=approved">
-                    <i class="bi bi-trophy me-1"></i> Approved
+                    <i class="ri-trophy-line me-1"></i> Approved
                     {% if approved_count %}<span class="badge {% if list_filter == 'approved' %}bg-white text-info{% else %}bg-info text-dark{% endif %} ms-1 rounded-pill">{{ approved_count }}</span>{% endif %}
                 </a>
             </li>
             <li class="nav-item">
                 <a class="nav-link fw-bold {% if list_filter == 'all' %}active{% else %}text-muted{% endif %}" href="?filter=all">
-                    <i class="bi bi-list-ul me-1"></i> All
+                    <i class="ri-list-unordered me-1"></i> All
                 </a>
             </li>
         </ul>
@@ -55,7 +45,7 @@
             <div class="card-body py-3">
                 <form method="get" class="d-flex flex-column flex-md-row gap-3 w-100 w-md-75 ms-auto">
                     <div class="input-group" style="max-width: 200px;">
-                        <span class="input-group-text bg-white text-muted border-end-0"><i class="bi bi-funnel"></i></span>
+                        <span class="input-group-text bg-white text-muted border-end-0"><i class="ri-filter-3-line"></i></span>
                         <select name="status" class="form-select border-start-0 ps-0 text-muted" aria-label="Filter by Status">
                             <option value="">All Statuses</option>
                             <option value="SUBMITTED" {% if status_filter == 'SUBMITTED' %}selected{% endif %}>Pending Review</option>
@@ -68,14 +58,14 @@
                     </div>
                     
                     <div class="input-group" style="max-width: 320px;">
-                        <span class="input-group-text bg-white text-muted border-end-0"><i class="bi bi-calendar-range"></i></span>
+                        <span class="input-group-text bg-white text-muted border-end-0"><i class="ri-calendar-2-line"></i></span>
                         <input type="date" name="start_date" value="{{ start_date }}" class="form-control border-start-0 border-end-0 ps-0 text-muted" aria-label="Start Date" title="Start Date">
                         <span class="input-group-text bg-white text-muted border-start-0 border-end-0 px-2">-</span>
                         <input type="date" name="end_date" value="{{ end_date }}" class="form-control border-start-0 ps-0 text-muted" aria-label="End Date" title="End Date">
                     </div>
                     
                     <div class="input-group flex-grow-1">
-                        <span class="input-group-text bg-white text-muted border-end-0"><i class="bi bi-search"></i></span>
+                        <span class="input-group-text bg-white text-muted border-end-0"><i class="ri-search-line"></i></span>
                         <input type="text" name="q" value="{{ query }}" class="form-control border-start-0 ps-0" placeholder="Search by Medicine Name or Applicant..." aria-label="Search">
                         <button class="btn btn-primary px-4" type="submit">Filter</button>
                         {% if query or status_filter or start_date or end_date %}
@@ -117,33 +107,33 @@
                                     </td>
                                     <td class="py-3">
                                         {% if app.status == 'FULL_REGISTRATION' %}
-                                            <span class="badge bg-success"><i class="bi bi-patch-check-fill me-1"></i> Full Registration</span>
+                                            <span class="badge bg-success"><i class="ri-verified-badge-fill me-1"></i> Full Registration</span>
                                         {% elif app.status == 'PROVISIONAL_REGISTRATION' %}
-                                            <span class="badge bg-primary"><i class="bi bi-clock-history me-1"></i> Provisional Registration</span>
+                                            <span class="badge bg-primary"><i class="ri-history-line me-1"></i> Provisional Registration</span>
                                         {% elif app.status in 'PENDING_LISTING_FEE,PENDING_REGISTRATION_FEE' %}
-                                            <span class="badge bg-warning text-dark"><i class="bi bi-cash-coin me-1"></i> Awaiting Payment</span>
+                                            <span class="badge bg-warning text-dark"><i class="ri-money-dollar-circle-line me-1"></i> Awaiting Payment</span>
                                         {% elif app.status == 'PENDING_FINAL_APPROVAL' %}
-                                            <span class="badge bg-success"><i class="bi bi-patch-check me-1"></i> Ready for Full Registration</span>
+                                            <span class="badge bg-success"><i class="ri-verified-badge-line me-1"></i> Ready for Full Registration</span>
                                         {% elif app.status == 'CONDITIONS_APPLIED' %}
-                                            <span class="badge bg-warning text-dark"><i class="bi bi-exclamation-triangle-fill me-1"></i> Conditions Applied</span>
+                                            <span class="badge bg-warning text-dark"><i class="ri-error-warning-fill me-1"></i> Conditions Applied</span>
                                         {% elif app.status == 'REJECTED' %}
-                                            <span class="badge bg-danger"><i class="bi bi-x-circle-fill me-1"></i> Rejected</span>
+                                            <span class="badge bg-danger"><i class="ri-close-circle-fill me-1"></i> Rejected</span>
                                         {% elif app.status == 'UNDER_REVIEW' %}
-                                            <span class="badge bg-info text-dark"><i class="bi bi-search me-1"></i> Under Review</span>
+                                            <span class="badge bg-info text-dark"><i class="ri-search-line me-1"></i> Under Review</span>
                                         {% else %}
                                             <span class="badge bg-secondary">Submitted</span>
                                         {% endif %}
                                     </td>
                                     <td class="text-end px-4 py-3">
                                         <a href="{% url 'medicines:staff_scientific_detail' app.pk %}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
-                                            Evaluate <i class="bi bi-arrow-right ms-1"></i>
+                                            Evaluate <i class="ri-arrow-right-line ms-1"></i>
                                         </a>
                                     </td>
                                 </tr>
                             {% empty %}
                                 <tr>
                                     <td colspan="6" class="text-center py-5 text-muted">
-                                        <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+                                        <i class="ri-inbox-line fs-1 d-block mb-3"></i>
                                         No medicine applications waiting for review.
                                     </td>
                                 </tr>
@@ -194,5 +184,6 @@
             {% endif %}
         </div>
     </div>
+</div>
 </div>
 {% endblock %}

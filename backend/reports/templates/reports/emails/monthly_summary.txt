@@ -1,0 +1,15 @@
+{% autoescape off %}Hello {{ name }},
+
+Here is your TAMRIS summary for {{ month_label }}.
+{% for block in blocks %}
+{{ block.title|upper }}
+{% for label, value, hint in block.rows %}- {{ label }}: {{ value }}{% if hint %} ({{ hint }}){% endif %}
+{% endfor %}{% if block.link %}{{ block.link.0 }}: {{ block.link.1 }}
+{% endif %}{% endfor %}
+"Now" figures are as of {{ generated }}.
+
+Thank you,
+TAMRIS - Traditional and Alternative Health Practice Council
+
+You receive this summary on the first day of each month because you have a TAMRIS account.
+{% endautoescape %}

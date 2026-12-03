@@ -215,3 +215,89 @@ class RedesignedPagesTests(ReportTestCase):
         page = self.client.get(reverse('users:applicant_users_list'))
         self.assertEqual(page.context['counters']['unverified'], before + 1)
         self.assertContains(page, 'Waiting for email code')
+
+
+class MonthlySummaryTests(TestCase):
+    """On the first of the month everyone gets last month's figures for their role, once."""
+
+    @classmethod
+    def setUpTestData(cls):
+        role = lambda n: Role.objects.get_or_create(name=n)[0]
+        make = lambda email, r, **kw: CustomUser.objects.create_user(email=email, password='x', role=role(r), is_email_verified=True, **kw)
+        cls.admin = make('admin@sum.test', 'Admin', first_name='Amina', last_name='Mushi', name_prefix='Dr.')
+        cls.finance = make('fin@sum.test', 'Accountant')
+        cls.inspector = make('insp@sum.test', 'Inspector')
+        cls.registrar = make('reg@sum.test', 'Registrar')
+        cls.clerk = make('clerk@sum.test', 'Data Clerk')
+        cls.applicant = make('app@sum.test', 'Individual Applicant')
+        cls.idle_applicant = make('idle@sum.test', 'Individual Applicant')
+        cls.unconfirmed = CustomUser.objects.create_user(email='bot@sum.test', password='x', role=role('Evaluator'), is_email_verified=False)
+        cls.root = CustomUser.objects.create_superuser(email='root@sum.test', password='x', is_email_verified=True)
+        from reports import monthly
+        cls.start, cls.end = monthly.previous_month()
+        in_month = timezone.make_aware(datetime.datetime.combine(cls.start + datetime.timedelta(days=3), datetime.time(10)))
+        app = MedicineApplication.objects.create(applicant=cls.applicant, application_type='LISTING', status='UNDER_REVIEW',
+                                                 medicine_name='Dawa ya Kikohozi', indications='x', dosage_form='UNGA')
+        MedicineApplication.objects.filter(pk=app.pk).update(submitted_at=in_month)
+
+    def run_command(self, *args):
+        from io import StringIO
+        out = StringIO()
+        call_command('send_monthly_summaries', *args, stdout=out)
+        return out.getvalue()
+
+    def test_previous_month_bounds(self):
+        from reports import monthly
+        self.assertEqual(monthly.previous_month(datetime.date(2027, 1, 1)), (datetime.date(2026, 12, 1), datetime.date(2026, 12, 31)))
+        self.assertEqual(monthly.previous_month(datetime.date(2026, 3, 15)), (datetime.date(2026, 2, 1), datetime.date(2026, 2, 28)))
+
+    def test_each_role_gets_its_own_blocks(self):
+        from reports import monthly
+        titles = lambda u: [b['title'] for b in monthly.blocks_for(u, self.start, self.end)]
+        self.assertEqual(titles(self.admin), ['Council overview'])
+        self.assertEqual(titles(self.finance), ['Finance'])
+        self.assertEqual(titles(self.inspector), ['Inspections'])
+        self.assertEqual(titles(self.registrar), ['Registrar'])
+        self.assertEqual(titles(self.clerk), ['Paper records'])
+        self.assertEqual(titles(self.applicant), ['Your applications'])
+        self.assertEqual(titles(self.idle_applicant), [])
+        self.finance.additional_roles.add(Role.objects.get(name='Registrar'))
+        self.assertEqual(titles(CustomUser.objects.get(pk=self.finance.pk)), ['Registrar', 'Finance'])
+
+    def test_sends_one_email_per_person_with_figures_and_never_twice(self):
+        from django.core import mail
+        self.run_command()
+        to = sorted(m.to[0] for m in mail.outbox)
+        self.assertEqual(to, sorted(['admin@sum.test', 'fin@sum.test', 'insp@sum.test', 'reg@sum.test', 'clerk@sum.test', 'app@sum.test']))
+        applicant_mail = next(m for m in mail.outbox if m.to == ['app@sum.test'])
+        self.assertIn(f'{self.start:%B %Y}', applicant_mail.subject)
+        self.assertIn('Applications submitted: 1', applicant_mail.body)
+        html = applicant_mail.alternatives[0][0]
+        self.assertIn('Your applications', html)
+        admin_mail = next(m for m in mail.outbox if m.to == ['admin@sum.test'])
+        self.assertIn('Hello Dr. Amina Mushi', admin_mail.body)
+        self.assertIn('Applications received: 1', admin_mail.body)
+
+        mail.outbox.clear()
+        output = self.run_command()
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertIn('0 sent', output)
+
+    def test_dry_run_sends_and_records_nothing(self):
+        from django.core import mail
+        from reports.models import MonthlySummarySent
+        output = self.run_command('--dry-run')
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertFalse(MonthlySummarySent.objects.exists())
+        self.assertIn('app@sum.test: Your applications', output)
+        self.assertNotIn('bot@sum.test', output)
+        self.assertNotIn('root@sum.test', output)
+
+    def test_single_test_email_and_unfinished_month_refused(self):
+        from django.core import mail
+        from django.core.management.base import CommandError
+        self.run_command('--email', 'fin@sum.test')
+        self.run_command('--email', 'fin@sum.test')
+        self.assertEqual([m.to for m in mail.outbox], [['fin@sum.test'], ['fin@sum.test']])
+        with self.assertRaises(CommandError):
+            self.run_command('--month', f'{TODAY:%Y-%m}')

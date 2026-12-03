@@ -4,10 +4,10 @@
         <div class="d-flex align-items-center">
             {% if user.is_authenticated %}
             <button class="btn btn-light me-2 d-none d-md-block" id="sidebarToggle" type="button">
-                <i class="bi bi-list fs-5"></i>
+                <i class="ri-menu-line fs-5"></i>
             </button>
             <button class="btn btn-light me-2 d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle navigation">
-                <i class="bi bi-list fs-5"></i>
+                <i class="ri-menu-line fs-5"></i>
             </button>
             {% endif %}
             <a class="navbar-brand mb-0" href="#">TAMRIS</a>
@@ -20,14 +20,14 @@
                 {% if user.is_authenticated %}
                     <li class="nav-item me-3">
                         <span class="nav-link text-muted">
-                            <i class="bi bi-person-circle"></i> {{ user.email }}
+                            <i class="ri-account-circle-line"></i> {{ user.email }}
                         </span>
                     </li>
                     <li class="nav-item">
                         <form method="post" action="{% url 'users:frontend_logout' %}" class="m-0">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
-                                <i class="bi bi-box-arrow-right"></i> Logout
+                                <i class="ri-logout-box-r-line"></i> Logout
                             </button>
                         </form>
                     </li>
