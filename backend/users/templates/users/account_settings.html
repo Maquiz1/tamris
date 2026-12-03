@@ -21,7 +21,7 @@
                     {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
                     <div class="row g-3">
                         <div class="col-sm-4">
-                            <label class="form-label" for="{{ form.name_prefix.id_for_label }}">Title <span class="text-muted small">(optional)</span></label>
+                            <label class="form-label" for="{{ form.name_prefix.id_for_label }}">Title</label>
                             {{ form.name_prefix }}
                             {% for e in form.name_prefix.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
                         </div>

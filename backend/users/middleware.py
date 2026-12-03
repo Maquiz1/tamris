@@ -28,3 +28,32 @@ class EmailVerifiedRequiredMiddleware:
                 request.session['verify_email'] = user.email
                 return redirect('users:frontend_verify_otp')
         return self.get_response(request)
+
+
+class CompleteDetailsMiddleware:
+    """
+    Staff who have not given their title, names, phone and gender (and, when switched on,
+    confirmed their phone) are sent to the "Complete your details" page before anything else.
+    Applicants are checked where they start an application or submit a payment instead.
+    """
+
+    ALLOWED_NAMES = ('users:complete_details', 'users:frontend_logout', 'users:frontend_login')
+    ALLOWED_PREFIXES = ('/static/', '/media/', '/admin/', '/api/', '/password-reset/')
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+        self._allowed_paths = None
+
+    def __call__(self, request):
+        user = getattr(request, 'user', None)
+        if (user is not None and user.is_authenticated and (user.is_email_verified or user.is_superuser)
+                and user.is_staff_member):
+            if self._allowed_paths is None:
+                self._allowed_paths = {reverse(name) for name in self.ALLOWED_NAMES}
+            path = request.path
+            if path not in self._allowed_paths and not path.startswith(self.ALLOWED_PREFIXES):
+                from users.details import missing
+                if missing(user):
+                    from urllib.parse import quote
+                    return redirect(f"{reverse('users:complete_details')}?next={quote(request.get_full_path())}")
+        return self.get_response(request)

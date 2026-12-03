@@ -50,6 +50,9 @@ class CustomUser(AbstractUser, TimeStampedModel):
         help_text='Optional. Lets this person sign in with a short name instead of their email.',
     )
     name_prefix = models.CharField('title', max_length=10, choices=NAME_PREFIXES, blank=True, default='')
+    # Staff give their gender here; individual applicants give it on their profile (Individual.sex)
+    GENDERS = [('Male', 'Male'), ('Female', 'Female')]
+    sex = models.CharField('gender', max_length=10, choices=GENDERS, blank=True, default='')
     email = models.EmailField(_('email address'), unique=True)
     phone_number = models.CharField(
         max_length=20, 

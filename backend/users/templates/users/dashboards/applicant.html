@@ -4,6 +4,12 @@
 
 {% block content %}
 <div class="app-body">
+{% if missing_details %}
+<div class="alert alert-warning d-flex flex-wrap gap-2 align-items-center justify-content-between">
+    <div class="d-flex gap-2 align-items-center"><i class="ri-user-settings-line fs-5"></i><div><strong>Please complete your details:</strong> {{ missing_details|join:", " }}. You need them before you can apply or submit a payment.</div></div>
+    <a href="{% url 'users:complete_details' %}" class="btn btn-sm btn-warning fw-semibold">Complete my details</a>
+</div>
+{% endif %}
   {% for match in legacy_matches %}
   <div class="alert alert-info d-flex justify-content-between align-items-center flex-wrap gap-2">
     <div>

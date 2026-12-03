@@ -104,7 +104,7 @@ def onboarding_wizard_view(request):
         education_formset = None
         rep_formset = None
         if step == 2:
-            form = FormClass(request.POST, request.FILES, instance=instance)
+            form = FormClass(request.POST, request.FILES, instance=instance, **({'user': user} if FormClass is IndividualForm else {}))
             address_formset = ApplicantAddressFormSet(request.POST, instance=instance.applicant)
             contact_formset = ApplicantContactForm(request.POST, instance=getattr(instance.applicant, 'contact', None), prefix='contact')
             if user.role.name == 'Individual Applicant':
@@ -183,7 +183,7 @@ def onboarding_wizard_view(request):
         education_formset = None
         rep_formset = None
         if step == 2:
-            form = FormClass(instance=instance)
+            form = FormClass(instance=instance, **({'user': user} if FormClass is IndividualForm else {}))
             address_formset = ApplicantAddressFormSet(instance=instance.applicant)
             contact_formset = ApplicantContactForm(
                 instance=getattr(instance.applicant, 'contact', None), 

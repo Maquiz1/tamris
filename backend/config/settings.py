@@ -109,6 +109,7 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'users.middleware.EmailVerifiedRequiredMiddleware',
+    'users.middleware.CompleteDetailsMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -269,6 +270,11 @@ DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='noreply@tamris.go.tz')
 
 # Site URL for email links
 SITE_URL = env('SITE_URL', default='http://localhost:8000')
+# Staff must give their title, names, phone and gender (and individual applicants their title and
+# gender) before they continue: users.details. Switched off only for the general tests.
+REQUIRE_COMPLETE_DETAILS = True
+TEST_RUNNER = 'config.test_runner.TamrisTestRunner'
+
 # Shown in emails so people can reach the Council
 SUPPORT_PHONE = env('SUPPORT_PHONE', default='0655 507 665')
 EMAIL_FROM_NAME = env('EMAIL_FROM_NAME', default='TAMRIS')

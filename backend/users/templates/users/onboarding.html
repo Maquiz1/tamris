@@ -336,16 +336,21 @@
                   <div class="section-card-header"><i class="ri-user-3-line"></i><span>Personal Identity / Utambulisho wa Kibinafsi</span></div>
                   <div class="section-card-body">
                     <div class="row gx-3 mb-3">
-                      <div class="col-md-4">
+                      <div class="col-md-3">
+                        <label class="form-label-sm" for="id_name_prefix">Title <span class="req">*</span></label>
+                        {{ form.name_prefix }}
+                        {% if form.name_prefix.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.name_prefix.errors.0 }}</div>{% endif %}
+                      </div>
+                      <div class="col-md-3">
                         <label class="form-label-sm" for="id_first_name">First Name <span class="req">*</span></label>
                         <div class="input-icon-wrap"><i class="ri-user-line field-icon"></i>{{ form.first_name }}</div>
                         {% if form.first_name.errors %}<div class="text-danger" style="font-size:.75rem;">{{ form.first_name.errors.0 }}</div>{% endif %}
                       </div>
-                      <div class="col-md-4">
+                      <div class="col-md-3">
                         <label class="form-label-sm" for="id_middle_name">Middle Name</label>
                         <div class="input-icon-wrap"><i class="ri-user-line field-icon"></i>{{ form.middle_name }}</div>
                       </div>
-                      <div class="col-md-4">
+                      <div class="col-md-3">
                         <label class="form-label-sm" for="id_last_name">Last Name <span class="req">*</span></label>
                         <div class="input-icon-wrap"><i class="ri-user-line field-icon"></i>{{ form.last_name }}</div>
                       </div>

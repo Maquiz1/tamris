@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Complete your details - TAMRIS{% endblock %}
+
+{% block content %}
+<div class="app-body">
+    <div class="ent-hero">
+        <div class="d-flex flex-wrap gap-2 mb-3"><span class="hero-chip"><i class="ri-user-settings-line"></i>One more step</span></div>
+        <h1>Complete your details</h1>
+        <div class="hero-sub mt-1">
+            {% if user.is_staff_member %}Before you continue, the Council needs your title, name, phone number and gender. They appear on the work you do in TAMRIS and in the emails people receive from you.
+            {% else %}Before you start an application or submit a payment, please add the details below. They are used on your letters and certificates.{% endif %}
+        </div>
+    </div>
+
+    <div class="row g-3 justify-content-center">
+        <div class="col-lg-8">
+            {% if missing %}
+            <div class="alert alert-warning d-flex gap-2 align-items-start">
+                <i class="ri-error-warning-line fs-5"></i>
+                <div><strong>Still needed:</strong> {{ missing|join:", " }}.</div>
+            </div>
+            {% endif %}
+
+            {% if needs_fields %}
+            <div class="panel mb-3">
+                <div class="panel-head"><h2 class="mb-0"><i class="ri-id-card-line me-1"></i>Your details</h2></div>
+                <form method="post" class="p-3 p-md-4" data-busy novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save">
+                    <input type="hidden" name="next" value="{{ next }}">
+                    <div class="row g-3">
+                        {% if form.name_prefix %}
+                        <div class="col-sm-4">
+                            <label class="form-label" for="{{ form.name_prefix.id_for_label }}">Title <span class="text-danger">*</span></label>
+                            {{ form.name_prefix }}
+                            {% for e in form.name_prefix.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                        </div>
+                        {% endif %}
+                        {% if form.first_name %}
+                        <div class="col-sm-4">
+                            <label class="form-label" for="{{ form.first_name.id_for_label }}">First name <span class="text-danger">*</span></label>
+                            {{ form.first_name }}
+                            {% for e in form.first_name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                        </div>
+                        <div class="col-sm-4">
+                            <label class="form-label" for="{{ form.last_name.id_for_label }}">Last name <span class="text-danger">*</span></label>
+                            {{ form.last_name }}
+                            {% for e in form.last_name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                        </div>
+                        {% endif %}
+                        {% if form.phone_number %}
+                        <div class="col-sm-6">
+                            <label class="form-label" for="{{ form.phone_number.id_for_label }}">Mobile phone number <span class="text-danger">*</span></label>
+                            {{ form.phone_number }}
+                            {% for e in form.phone_number.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                        </div>
+                        {% endif %}
+                        {% if form.sex %}
+                        <div class="col-sm-6">
+                            <span class="form-label d-block">Gender <span class="text-danger">*</span></span>
+                            <div class="d-flex gap-3 pt-1">
+                                {% for radio in form.sex %}<label class="form-check-label d-flex align-items-center gap-2">{{ radio.tag }} {{ radio.choice_label }}</label>{% endfor %}
+                            </div>
+                            {% for e in form.sex.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <button class="btn btn-primary fw-bold mt-4"><i class="ri-save-line me-1"></i>Save my details</button>
+                </form>
+            </div>
+            {% endif %}
+
+            {% if phone_required %}
+            <div class="panel mb-3">
+                <div class="panel-head">
+                    <h2 class="mb-0"><i class="ri-smartphone-line me-1"></i>Confirm your phone number</h2>
+                    {% if user.is_phone_verified %}<span class="pill tone-green"><i class="ri-check-line"></i>Confirmed</span>{% endif %}
+                </div>
+                <div class="p-3 p-md-4">
+                    {% if user.is_phone_verified %}
+                        <p class="mb-0">Your number {{ user.phone_number }} is confirmed.</p>
+                    {% elif not user.phone_number %}
+                        <p class="mb-0 text-muted">Save your phone number above first; then we will send you a code by SMS.</p>
+                    {% else %}
+                        <p>We will send a 6-digit code by SMS to <strong>{{ user.phone_number }}</strong>.</p>
+                        <form method="post" class="mb-3">
+                            {% csrf_token %}<input type="hidden" name="action" value="send_code"><input type="hidden" name="next" value="{{ next }}">
+                            <button class="btn btn-outline-primary"><i class="ri-message-2-line me-1"></i>Send me a code</button>
+                        </form>
+                        <form method="post" class="d-flex flex-wrap gap-2 align-items-end">
+                            {% csrf_token %}<input type="hidden" name="action" value="verify_code"><input type="hidden" name="next" value="{{ next }}">
+                            <div>
+                                <label class="form-label small" for="sms-code">Code from the SMS</label>
+                                <input id="sms-code" name="code" class="form-control" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="max-width:160px" required>
+                            </div>
+                            <button class="btn btn-primary"><i class="ri-shield-check-line me-1"></i>Confirm</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <p class="hint text-center">
+                {% if not user.is_staff_member %}<a href="{% url 'users:dashboard' %}">Back to my dashboard</a> · {% endif %}
+                <a href="{% url 'users:frontend_logout' %}">Sign out</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

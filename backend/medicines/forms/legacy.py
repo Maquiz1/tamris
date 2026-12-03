@@ -240,6 +240,7 @@ class SystemSettingsForm(forms.ModelForm):
             'coat_of_arms', 'council_logo', 'chairman_signature', 'registrar_signature', 'council_seal',
             'mandatory_listing_documents', 'mandatory_category_ii_documents',
             'mandatory_individual_documents', 'mandatory_company_documents',
+            'require_phone_applicants', 'require_phone_staff',
         ]
         widgets = {
             'category_ii_certificate_code': forms.TextInput(attrs=INPUT),
@@ -248,6 +249,8 @@ class SystemSettingsForm(forms.ModelForm):
             'reference_prefix': forms.TextInput(attrs=INPUT),
             'listing_reference_code': forms.TextInput(attrs=INPUT),
             'category_ii_reference_code': forms.TextInput(attrs=INPUT),
+            'require_phone_applicants': forms.CheckboxInput(attrs={'class': 'form-check-input ms-0 mt-1 flex-shrink-0', 'role': 'switch'}),
+            'require_phone_staff': forms.CheckboxInput(attrs={'class': 'form-check-input ms-0 mt-1 flex-shrink-0', 'role': 'switch'}),
         }
 
     def clean(self):
@@ -261,6 +264,12 @@ class SystemSettingsForm(forms.ModelForm):
             self.add_error('listing_certificate_code', 'Listing and Category II need different codes so their numbers never clash.')
         if data.get('listing_reference_code') and data.get('listing_reference_code') == data.get('category_ii_reference_code'):
             self.add_error('category_ii_reference_code', 'Listing and Category II need different reference codes.')
+        # Nobody could receive the code while SMS only goes to the log, so they would all be locked out
+        from notifications import sms
+        for field in ('require_phone_applicants', 'require_phone_staff'):
+            if data.get(field) and sms.backend() == 'console' and not getattr(self.instance, field):
+                self.add_error(field, 'SMS is not connected to a provider yet, so nobody could receive the code. '
+                                      'Connect SMS first (SMS_BACKEND in the server .env), then switch this on.')
         return data
 
 

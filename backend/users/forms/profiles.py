@@ -59,6 +59,23 @@ class IndividualForm(forms.ModelForm):
             return tin.replace('-', '')
         return tin
 
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        from users.models import CustomUser
+        # The title is stored on the account (it is used in greetings, letters and emails)
+        self.fields['name_prefix'] = forms.ChoiceField(
+            label='Title', choices=[('', 'Choose…')] + CustomUser.NAME_PREFIXES,
+            initial=getattr(user, 'name_prefix', ''), widget=forms.Select(attrs={'class': 'form-select'}))
+        self.fields['sex'].required = True
+        self.user = user
+
+    def save(self, commit=True):
+        individual = super().save(commit=commit)
+        if self.user is not None and self.cleaned_data.get('name_prefix') is not None:
+            self.user.name_prefix = self.cleaned_data['name_prefix']
+            self.user.save(update_fields=['name_prefix'])
+        return individual
+
 class OrganizationForm(forms.ModelForm):
     class Meta:
         model = Organization

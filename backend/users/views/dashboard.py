@@ -97,6 +97,9 @@ def dashboard_view(request):
             application__applicant=request.user
         ).count()
         context['legacy_matches'] = find_legacy_matches(request.user)
+        if request.user.is_onboarding_complete:
+            from users.details import missing
+            context['missing_details'] = missing(request.user)
         from medicines.views.applicant import visible_applications
         context['my_applications'] = visible_applications(request.user).prefetch_related('payments').order_by('-created_at')
         return render(request, 'users/dashboards/applicant.html', context)

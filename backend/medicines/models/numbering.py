@@ -79,6 +79,12 @@ class SystemSettings(models.Model):
     mandatory_individual_documents = models.JSONField(default=list, blank=True)
     mandatory_company_documents = models.JSONField(default=list, blank=True)
 
+    # Phone confirmed with an SMS code before people can continue (needs a working SMS provider)
+    require_phone_applicants = models.BooleanField(
+        default=False, help_text='Applicants must confirm their phone number with an SMS code before applying or submitting payments.')
+    require_phone_staff = models.BooleanField(
+        default=False, help_text='Staff must confirm their phone number with an SMS code before using TAMRIS.')
+
     updated_at = models.DateTimeField(auto_now=True)
 
     DEFAULT_MANDATORY = {

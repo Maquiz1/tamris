@@ -19,6 +19,10 @@ def visible_applications(user):
 @login_required
 def applicant_payment_submission_view(request, pk):
     payment = get_object_or_404(Payment, pk=pk, application__applicant=request.user, paid_before_system=False)
+    from users.details import hold_back
+    held = hold_back(request, 'submit a payment')
+    if held:
+        return held
     if payment.is_verified:
         messages.error(request, 'This payment is already verified.')
         return redirect('users:dashboard')

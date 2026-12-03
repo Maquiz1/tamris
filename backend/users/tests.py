@@ -519,3 +519,97 @@ class DeactivateReactivateTests(TestCase):
         message = mail.outbox[0]
         self.assertEqual(message.from_email, 'TAMRIS <info@tamris.org>')
         self.assertTrue(message.extra_headers['Message-ID'].endswith('@tamris.org>'))
+
+
+from django.test import override_settings
+
+
+@override_settings(REQUIRE_COMPLETE_DETAILS=True)
+class CompleteDetailsTests(TestCase):
+    """Staff give title, names, phone and gender before using TAMRIS; individual applicants give title
+    and gender before applying or paying; phone confirmation only when switched on."""
+
+    def setUp(self):
+        from users.models import Applicant, Individual
+        role = lambda n: Role.objects.get_or_create(name=n)[0]
+        self.staff = CustomUser.objects.create_user(email='staff@det.test', password='x', role=role('Evaluator'), is_email_verified=True)
+        self.applicant = CustomUser.objects.create_user(
+            email='app@det.test', password='x', role=role('Individual Applicant'), is_email_verified=True,
+            is_onboarding_complete=True, registration_status='VERIFIED')
+        profile = Applicant.objects.create(user=self.applicant, applicant_type='Individual')
+        self.individual = Individual.objects.create(applicant=profile, first_name='Asha', last_name='Juma')
+        self.details_url = reverse('users:complete_details')
+
+    def give_staff_details(self, **extra):
+        data = {'action': 'save', 'name_prefix': 'Dr.', 'first_name': 'Neema', 'last_name': 'Ali', 'phone_number': '0712 345 678', 'sex': 'Female'}
+        data.update(extra)
+        return self.client.post(self.details_url, data)
+
+    def test_staff_must_complete_details_before_anything_else(self):
+        self.client.force_login(self.staff)
+        page = self.client.get(reverse('users:dashboard'))
+        self.assertRedirects(page, self.details_url + '?next=/dashboard/', fetch_redirect_response=False)
+        page = self.client.get(self.details_url)
+        self.assertContains(page, 'Title, First name, Last name, Phone number, Gender')
+        self.give_staff_details(phone_number='12345')                 # bad number: nothing saved
+        self.staff.refresh_from_db()
+        self.assertEqual(self.staff.first_name, '')
+        self.give_staff_details()
+        self.staff.refresh_from_db()
+        self.assertEqual((self.staff.name_prefix, self.staff.first_name, self.staff.phone_number, self.staff.sex), ('Dr.', 'Neema', '0712345678', 'Female'))
+        self.assertEqual(self.client.get(reverse('users:dashboard')).status_code, 200)
+
+    def test_applicant_sees_dashboard_but_cannot_apply_or_pay_until_title_and_gender_given(self):
+        self.client.force_login(self.applicant)
+        self.assertContains(self.client.get(reverse('users:dashboard')), 'Please complete your details')
+        page = self.client.get(reverse('medicines:initiate_application', args=['LISTING']))
+        self.assertTrue(page['Location'].startswith(self.details_url))
+        self.client.post(self.details_url, {'action': 'save', 'name_prefix': 'Mrs.', 'sex': 'Female'})
+        self.applicant.refresh_from_db()
+        self.individual.refresh_from_db()
+        self.assertEqual((self.applicant.name_prefix, self.individual.sex), ('Mrs.', 'Female'))
+        self.assertEqual(self.client.get(reverse('medicines:initiate_application', args=['LISTING'])).status_code, 200)
+
+    def test_phone_confirmation_only_when_switched_on_and_never_for_superusers(self):
+        import pyotp
+        from medicines.models import SystemSettings
+        from notifications.models import SmsLog
+        self.client.force_login(self.staff)
+        self.give_staff_details()
+        self.assertEqual(self.client.get(reverse('users:dashboard')).status_code, 200)   # switch off: fine
+
+        SystemSettings.objects.filter(pk=SystemSettings.load().pk).update(require_phone_staff=True)
+        self.assertEqual(self.client.get(reverse('users:dashboard')).status_code, 302)
+        self.client.post(self.details_url, {'action': 'send_code'})
+        self.assertTrue(SmsLog.objects.filter(kind='phone_otp', user=self.staff).exists())
+        self.staff.refresh_from_db()
+        self.client.post(self.details_url, {'action': 'verify_code', 'code': '000000'})
+        self.staff.refresh_from_db()
+        self.assertFalse(self.staff.is_phone_verified)
+        self.client.post(self.details_url, {'action': 'verify_code', 'code': pyotp.TOTP(self.staff.phone_otp_secret).now()})
+        self.staff.refresh_from_db()
+        self.assertTrue(self.staff.is_phone_verified)
+        self.assertEqual(self.client.get(reverse('users:dashboard')).status_code, 200)
+
+        self.give_staff_details(phone_number='0799999999')                  # a new number must be confirmed again
+        self.staff.refresh_from_db()
+        self.assertFalse(self.staff.is_phone_verified)
+
+        root = CustomUser.objects.create_superuser(email='root@det.test', password='x', is_email_verified=True,
+                                                   name_prefix='Mr.', first_name='R', last_name='T', phone_number='0711111111', sex='Male')
+        self.client.force_login(root)
+        self.assertEqual(self.client.get(reverse('users:dashboard')).status_code, 200)   # never held back by the phone
+
+    def test_phone_switch_cannot_be_turned_on_while_sms_is_not_connected(self):
+        from medicines.forms.legacy import SystemSettingsForm
+        from medicines.models import SystemSettings
+        config = SystemSettings.load()
+        data = {f: getattr(config, f) for f in ('category_ii_certificate_code', 'listing_certificate_code', 'certificate_digits',
+                                                'reference_prefix', 'listing_reference_code', 'category_ii_reference_code')}
+        with override_settings(SMS_BACKEND='console'):
+            form = SystemSettingsForm({**data, 'require_phone_applicants': 'on'}, instance=config)
+            self.assertFalse(form.is_valid())
+            self.assertIn('require_phone_applicants', form.errors)
+        with override_settings(SMS_BACKEND='nextsms'):
+            form = SystemSettingsForm({**data, 'require_phone_applicants': 'on'}, instance=config)
+            self.assertTrue(form.is_valid(), form.errors)

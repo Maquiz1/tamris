@@ -12,7 +12,7 @@ from .views import (
     send_phone_otp_view, verify_phone_otp_view, resend_email_otp_view,
     resend_staff_activation_view, resend_applicant_otp_view, verify_applicant_email_view,
     delete_signup_view, purge_signups_view, deactivate_user_view, reactivate_user_view,
-    account_settings_view,
+    account_settings_view, complete_details_view,
 )
 
 app_name = 'users'
@@ -72,6 +72,7 @@ urlpatterns = [
     path('system-users/<int:pk>/edit/', system_user_update_view, name='system_user_update'),
     path('system-users/<int:pk>/resend-activation/', resend_staff_activation_view, name='resend_staff_activation'),
     path('accounts/<int:pk>/deactivate/', deactivate_user_view, name='deactivate_user'),
+    path('complete-details/', complete_details_view, name='complete_details'),
     path('accounts/<int:pk>/reactivate/', reactivate_user_view, name='reactivate_user'),
     path('reupload-document/', reupload_document_view, name='reupload_document'),
 ]

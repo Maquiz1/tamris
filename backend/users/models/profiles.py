@@ -20,7 +20,9 @@ class Applicant(TimeStampedModel):
             if hasattr(self, 'individual'):
                 has_name = bool(self.individual.first_name or self.individual.last_name)
                 has_sex = bool(self.individual.sex)
-                return has_name and has_sex
+                from django.conf import settings
+                has_title = bool(self.user.name_prefix) or not getattr(settings, 'REQUIRE_COMPLETE_DETAILS', True)
+                return has_name and has_sex and has_title
         elif self.applicant_type == 'Organization':
             if hasattr(self, 'organization'):
                 has_name = bool(self.organization.organization_name)

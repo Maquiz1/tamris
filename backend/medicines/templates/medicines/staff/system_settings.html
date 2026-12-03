@@ -58,7 +58,16 @@
                         <div class="col-md-6 mb-3"><div class="fw-semibold small mb-1">Individual account</div>{{ settings_form.mandatory_individual_documents }}<div class="form-text">NIDA or passport number is always required.</div></div>
                         <div class="col-md-6 mb-3"><div class="fw-semibold small mb-1">Company account</div>{{ settings_form.mandatory_company_documents }}</div>
                     </div>
-                    <button class="btn btn-primary w-100 fw-bold">Save settings</button>
+                    <h5 class="fw-bold mt-3 mb-1">Phone confirmation</h5>
+                    <p class="small text-muted">When switched on, people must confirm their phone number with a code sent by SMS. Applicants can still see their dashboard, letters and certificates; staff cannot use TAMRIS until it is done. Superusers are never held back. Needs SMS connected to a provider.</p>
+                    {% for field in settings_form %}{% if field.name == 'require_phone_applicants' or field.name == 'require_phone_staff' %}
+                    <div class="form-switch d-flex align-items-start gap-2 mb-2 ps-0">
+                        {{ field }}
+                        <label class="form-check-label" for="{{ field.id_for_label }}">{% if field.name == 'require_phone_applicants' %}Applicants must confirm their phone before applying or submitting payments{% else %}Staff must confirm their phone before using TAMRIS{% endif %}</label>
+                        {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+                    {% endif %}{% endfor %}
+                                        <button class="btn btn-primary w-100 fw-bold">Save settings</button>
                 </div>
             </form>
         </div>

@@ -16,6 +16,10 @@ def initiate_application_view(request, app_type):
     if request.user.registration_status != 'VERIFIED':
         messages.error(request, 'Your account must be verified before you can apply.')
         return redirect('users:dashboard')
+    from users.details import hold_back
+    held = hold_back(request, 'apply')
+    if held:
+        return held
     if app_type not in FEE_FOR_START:
         return redirect('users:dashboard')
     if request.method == 'POST':
@@ -190,6 +194,10 @@ def upgrade_to_registration_view(request, pk):
     if request.user.registration_status != 'VERIFIED':
         messages.error(request, 'Your account must be verified before you can apply.')
         return redirect('users:dashboard')
+    from users.details import hold_back
+    held = hold_back(request, 'apply')
+    if held:
+        return held
 
     old_app = get_object_or_404(
         MedicineApplication,
