@@ -645,3 +645,111 @@ class OnboardingDocumentTests(WorkflowTestCase):
         Individual.objects.create(applicant=profile, first_name='A', last_name='B', sex='Male')
         self.login(user)
         self.assertEqual(self.client.get(reverse('users:onboarding') + '?step=2').status_code, 200)
+
+
+class ActionReminderTests(WorkflowTestCase):
+    """send_action_reminders: 7, 14 and 30 days at the same step, to whoever has to act."""
+
+    def run_reminders(self, *args):
+        mail.outbox = []
+        call_command('send_action_reminders', *args, stdout=__import__('io').StringIO())
+        return list(mail.outbox)
+
+    def age(self, item, days):
+        from notifications.models import WaitingItem
+        WaitingItem.objects.filter(item=item).update(waiting_since=timezone.now() - datetime.timedelta(days=days, hours=1))
+
+    def to(self, messages, email):
+        return [m for m in messages if email in m.to]
+
+    def test_applicant_reminded_at_7_and_14_days_then_staff_when_it_moves_on(self):
+        app = self.new_application('LISTING', status='PENDING_EVALUATION_FEE')
+        payment = services.create_fee(app, 'evaluation')
+        self.assertEqual(self.run_reminders(), [])  # starts the clock
+
+        self.age(f'app:{app.pk}', 7)
+        sent = self.run_reminders()
+        self.assertEqual(len(sent), 1)
+        self.assertEqual(sent[0].to, ['applicant@example.com'])
+        self.assertIn('Ada ya tathmini (Evaluation fee)', sent[0].body)
+        self.assertEqual(self.run_reminders(), [])  # once per mark
+
+        self.age(f'app:{app.pk}', 14)
+        self.assertEqual(len(self.run_reminders()), 1)
+
+        payment.control_number = '123456789012'
+        payment.save()
+        self.assertEqual(self.run_reminders(), [])  # new step: the clock starts again
+        self.age(f'app:{app.pk}', 8)
+        sent = self.run_reminders()
+        self.assertEqual([m.to for m in sent], [['finance@example.com']])
+        self.assertIn('Verify the', sent[0].body)
+
+    def test_staff_at_30_days_get_one_email_and_admins_are_copied(self):
+        app = self.new_application('LISTING', status='UNDER_REVIEW')
+        self.run_reminders()
+        self.age(f'app:{app.pk}', 31)
+        sent = self.run_reminders()
+        self.assertEqual(sorted(m.to[0] for m in sent), ['admin@example.com', 'evaluator@example.com'])
+        self.assertIn('30 days or more', sent[0].subject)
+        self.age(f'app:{app.pk}', 40)
+        self.assertEqual(self.run_reminders(), [])  # 7, 14 and 30 all counted as sent: no more
+
+    def test_finished_items_are_forgotten(self):
+        from notifications.models import WaitingItem
+        app = self.new_application('LISTING', status='UNDER_REVIEW')
+        self.run_reminders()
+        self.assertTrue(WaitingItem.objects.filter(item=f'app:{app.pk}').exists())
+        app.status = 'REJECTED'
+        app.save()
+        self.run_reminders()
+        self.assertFalse(WaitingItem.objects.filter(item=f'app:{app.pk}').exists())
+
+    def test_dry_run_sends_and_saves_nothing(self):
+        from notifications.models import WaitingItem
+        self.new_application('LISTING', status='CONDITIONS_APPLIED')
+        out = __import__('io').StringIO()
+        mail.outbox = []
+        call_command('send_action_reminders', '--dry-run', stdout=out)
+        self.assertEqual(mail.outbox, [])
+        self.assertFalse(WaitingItem.objects.exists())
+        self.assertIn('Nothing sent', out.getvalue())
+
+    def test_person_who_switched_off_reminders_is_skipped_and_logged(self):
+        from notifications.models import EmailLog, NotificationPreference
+        pref = NotificationPreference.for_user(self.applicant)
+        pref.summaries_enabled = False
+        pref.save()
+        app = self.new_application('LISTING', status='CONDITIONS_APPLIED')
+        self.run_reminders()
+        self.age(f'app:{app.pk}', 7)
+        self.assertEqual(self.run_reminders(), [])
+        self.assertTrue(EmailLog.objects.filter(kind='action_reminder', recipient='applicant@example.com', status='skipped').exists())
+
+    def test_profiles_waiting_for_evaluators_and_returned_to_the_applicant(self):
+        pending = self.make_applicant('pending@example.com', 'Neema', 'Ali', '19900101111110000002')
+        pending.registration_status = 'PENDING'
+        pending.save()
+        returned = self.make_applicant('returned@example.com', 'Juma', 'Said', '19900101111110000003')
+        returned.registration_status = 'REJECTED'
+        returned.save()
+        self.run_reminders()
+        self.age(f'profile:{pending.pk}', 8)
+        self.age(f'profile:{returned.pk}', 8)
+        sent = self.run_reminders()
+        self.assertIn('Verify the applicant profile', self.to(sent, 'evaluator@example.com')[0].body)
+        self.assertIn('Correct your applicant profile', self.to(sent, 'returned@example.com')[0].body)
+
+    def test_inspection_report_is_due_only_after_the_inspection(self):
+        app = self.new_application('CATEGORY_II', status='READY_FOR_INSPECTION')
+        schedule = InspectionSchedule.objects.create(
+            application=app, start_date_time=timezone.now() + datetime.timedelta(days=3),
+            end_date_time=timezone.now() + datetime.timedelta(days=4))
+        schedule.assigned_inspectors.add(self.inspector)
+        self.run_reminders()
+        from notifications.models import WaitingItem
+        row = WaitingItem.objects.get(item=f'app:{app.pk}')
+        self.assertGreater(row.waiting_since, timezone.now())
+        self.age(f'app:{app.pk}', 7)
+        sent = self.run_reminders()
+        self.assertEqual([m.to for m in sent], [['inspector@example.com']])

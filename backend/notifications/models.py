@@ -92,3 +92,22 @@ class NotificationPreference(models.Model):
     def for_user(cls, user):
         obj, _ = cls.objects.get_or_create(user=user)
         return obj
+
+
+class WaitingItem(models.Model):
+    """
+    Something that has been waiting at the same step, tracked by the daily
+    send_action_reminders command so reminders go out after 7, 14 and 30 days.
+
+    item:  what is waiting, e.g. 'app:12', 'profile:40', 'claim:3'
+    stage: the step it is waiting at, e.g. 'pay:88' or 'UNDER_REVIEW'. When the stage
+           changes the clock starts again and the reminders already sent are forgotten.
+    """
+    item = models.CharField(max_length=40, unique=True)
+    stage = models.CharField(max_length=60)
+    waiting_since = models.DateTimeField()
+    reminders_sent = models.JSONField(default=list, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f'{self.item} at {self.stage} since {self.waiting_since:%Y-%m-%d}'

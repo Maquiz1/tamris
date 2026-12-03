@@ -36,6 +36,7 @@ KINDS = [
     Kind('renewal_reminder', 'Certificate expires soon (90, 30, 7 days)', 'applicants', 'To applicants', sms=True, summary=True),
     Kind('certificate_expired', 'Certificate has expired', 'everyone', 'To applicants', sms=True),
     Kind('claim_decision', 'Request to link paper records decided', 'applicants', 'To applicants'),
+    Kind('action_reminder', 'Reminder: a step waits for the applicant (after 7, 14, 30 days)', 'applicants', 'To applicants', sms=True, summary=True),
 
     # To Council staff
     Kind('new_registration', 'New applicant profile to verify', 'staff', 'To Council staff'),
@@ -49,6 +50,7 @@ KINDS = [
     Kind('legacy_entered', 'Paper record entered, to verify', 'staff', 'To Council staff'),
     Kind('legacy_returned', 'Paper record returned to the Data Clerk', 'staff', 'To Council staff'),
     Kind('claim_requested', 'Request to link paper records', 'staff', 'To Council staff'),
+    Kind('staff_reminder', 'Reminder: work waiting for staff (after 7, 14, 30 days; admins copied at 30)', 'staff', 'To Council staff', summary=True),
 
     # Summaries
     Kind('monthly_summary', 'Monthly summary (1st of each month)', 'everyone', 'Summaries', summary=True),
