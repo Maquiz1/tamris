@@ -268,7 +268,7 @@ class MonthlySummaryTests(TestCase):
         from django.core import mail
         self.run_command()
         to = sorted(m.to[0] for m in mail.outbox)
-        self.assertEqual(to, sorted(['admin@sum.test', 'fin@sum.test', 'insp@sum.test', 'reg@sum.test', 'clerk@sum.test', 'app@sum.test']))
+        self.assertEqual(to, sorted(['admin@sum.test', 'fin@sum.test', 'insp@sum.test', 'reg@sum.test', 'clerk@sum.test', 'app@sum.test', 'root@sum.test']))
         applicant_mail = next(m for m in mail.outbox if m.to == ['app@sum.test'])
         self.assertIn(f'{self.start:%B %Y}', applicant_mail.subject)
         self.assertIn('Applications submitted: 1', applicant_mail.body)
@@ -290,8 +290,10 @@ class MonthlySummaryTests(TestCase):
         self.assertEqual(len(mail.outbox), 0)
         self.assertFalse(MonthlySummarySent.objects.exists())
         self.assertIn('app@sum.test: Your applications', output)
-        self.assertNotIn('bot@sum.test', output)
-        self.assertNotIn('root@sum.test', output)
+        self.assertIn('root@sum.test: Council overview', output)  # superusers get the Admin summary
+        self.assertNotIn('bot@sum.test:', output)
+        self.assertIn('email not confirmed yet', output)  # unconfirmed staff are named, not silently left out
+        self.assertIn('bot@sum.test', output.split('email not confirmed yet')[1].splitlines()[0])
 
     def test_single_test_email_and_unfinished_month_refused(self):
         from django.core import mail

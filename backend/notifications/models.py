@@ -96,18 +96,57 @@ class NotificationPreference(models.Model):
 
 class WaitingItem(models.Model):
     """
-    Something that has been waiting at the same step, tracked by the daily
-    send_action_reminders command so reminders go out after 7, 14 and 30 days.
+    Something waiting at the same step, tracked so reminders go out after 7, 14 and 30 days
+    and then every 30 days until it moves on (notifications.reminders).
 
     item:  what is waiting, e.g. 'app:12', 'profile:40', 'claim:3'
-    stage: the step it is waiting at, e.g. 'pay:88' or 'UNDER_REVIEW'. When the stage
-           changes the clock starts again and the reminders already sent are forgotten.
+    stage: the step it is waiting at, e.g. 'pay:88' or 'UNDER_REVIEW'. When the stage changes
+           the clock starts again, the reminders already sent are forgotten and a pause ends.
     """
     item = models.CharField(max_length=40, unique=True)
     stage = models.CharField(max_length=60)
     waiting_since = models.DateTimeField()
     reminders_sent = models.JSONField(default=list, blank=True)
+    last_reminder_at = models.DateTimeField(null=True, blank=True)
+
+    # Shown on the Waiting work page; refreshed whenever the item is checked
+    task = models.CharField(max_length=255, blank=True)
+    who = models.CharField(max_length=160, blank=True)
+    link = models.CharField(max_length=255, blank=True)
+    for_applicant = models.BooleanField(default=False)
+
+    # An Admin can pause the reminders for this item at this step
+    paused = models.BooleanField(default=False)
+    auto_paused = models.BooleanField(default=False, help_text='Paused by TAMRIS after 90 days without a response')
+    pause_reason = models.TextField(blank=True)
+    paused_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    paused_at = models.DateTimeField(null=True, blank=True)
+    resume_on = models.DateField(null=True, blank=True)
+    keep_reminding = models.BooleanField(default=False, help_text='An Admin resumed it: do not pause it automatically again at this step')
+
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return f'{self.item} at {self.stage} since {self.waiting_since:%Y-%m-%d}'
+
+
+class ReminderPauseLog(models.Model):
+    """Every pause and resume of an item's reminders, for the History tab."""
+    ACTIONS = [
+        ('paused', 'Paused'),
+        ('auto_paused', 'Paused by TAMRIS'),
+        ('resumed', 'Resumed'),
+        ('ended', 'Pause ended'),
+    ]
+    item = models.CharField(max_length=40, db_index=True)
+    task = models.CharField(max_length=255, blank=True)
+    action = models.CharField(max_length=20, choices=ACTIONS)
+    reason = models.TextField(blank=True)
+    by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.item}: {self.action}'

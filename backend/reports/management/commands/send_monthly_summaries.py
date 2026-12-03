@@ -40,7 +40,14 @@ class Command(BaseCommand):
                 raise CommandError(f"No active account for {options['email']}.")
         else:
             already = MonthlySummarySent.objects.filter(month=start).values_list('user_id', flat=True)
+            had = people.filter(pk__in=list(already)).count()
+            if had:
+                self.stdout.write(f'{had} already had their {start:%B %Y} summary: not sent again.')
             people = people.exclude(pk__in=list(already))
+            left_out = list(monthly.staff_left_out().values_list('email', flat=True))
+            if left_out:
+                self.stdout.write(self.style.WARNING(
+                    'Not included, email not confirmed yet (they must sign in once to activate their account): ' + ', '.join(left_out)))
 
         dry = options['dry_run']
         label = f'{start:%B %Y}'
@@ -59,6 +66,7 @@ class Command(BaseCommand):
             test = bool(options['email'])
             if not test and not email_allowed('monthly_summary', user)[0]:
                 send_email('monthly_summary', f'TAMRIS summary for {label}', '', [user.email])  # logs it as not sent, with the reason
+                self.stdout.write(f'Not sent to {user.email}: switched off')
                 skipped += 1
                 continue
             context = {'name': user.greeting_name, 'blocks': blocks, 'month_label': label, 'month_end': end, 'generated': generated}
@@ -69,8 +77,10 @@ class Command(BaseCommand):
             except Exception as exc:  # one bad address must not stop everyone else's summary
                 failed += 1
                 log.warning('Monthly summary for %s not sent: %s', user.email, exc)
+                self.stdout.write(self.style.ERROR(f'Failed for {user.email}: {exc}'))
                 continue
             MonthlySummarySent.objects.get_or_create(user=user, month=start)
+            self.stdout.write(f'Sent to {user.email}')
             sent += 1
 
         verb = 'would be sent' if dry else 'sent'

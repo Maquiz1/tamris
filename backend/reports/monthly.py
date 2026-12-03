@@ -202,12 +202,25 @@ def blocks_for(user, start, end):
     return blocks
 
 
-def recipients():
-    """People who get a summary: active, email confirmed, and either staff with a role or applicants with a profile."""
+def _summary_people():
     staff_roles = CustomUser.STAFF_ROLES
     return (
-        CustomUser.objects.filter(is_active=True, is_email_verified=True, is_superuser=False)
-        .filter(Q(role__name__in=staff_roles) | Q(additional_roles__name__in=staff_roles) |
+        CustomUser.objects.filter(is_active=True)
+        .filter(Q(is_superuser=True) | Q(role__name__in=staff_roles) | Q(additional_roles__name__in=staff_roles) |
                 Q(role__name__in=['Individual Applicant', 'Company Applicant']))
+    )
+
+
+def recipients():
+    """People who get a summary: active, email confirmed, and superusers, staff with a role or applicants."""
+    return _summary_people().filter(is_email_verified=True).distinct().order_by('email')
+
+
+def staff_left_out():
+    """Staff (and superusers) who would get a summary but have not confirmed their email yet."""
+    staff_roles = CustomUser.STAFF_ROLES
+    return (
+        _summary_people().filter(is_email_verified=False)
+        .filter(Q(is_superuser=True) | Q(role__name__in=staff_roles) | Q(additional_roles__name__in=staff_roles))
         .distinct().order_by('email')
     )

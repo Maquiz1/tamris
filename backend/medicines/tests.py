@@ -753,3 +753,95 @@ class ActionReminderTests(WorkflowTestCase):
         self.age(f'app:{app.pk}', 7)
         sent = self.run_reminders()
         self.assertEqual([m.to for m in sent], [['inspector@example.com']])
+
+
+class ReminderPauseTests(WorkflowTestCase):
+    """Every 30 days after the first month; Admins can pause and resume one item; drafts stop after 90 days."""
+
+    run_reminders = ActionReminderTests.run_reminders
+    age = ActionReminderTests.age
+
+    def row(self, item):
+        from notifications.models import WaitingItem
+        return WaitingItem.objects.get(item=item)
+
+    def test_reminders_repeat_every_30_days_after_the_first_month(self):
+        app = self.new_application('LISTING', status='CONDITIONS_APPLIED')
+        self.run_reminders()
+        self.age(f'app:{app.pk}', 31)
+        self.assertEqual(len(self.run_reminders()), 1)
+        self.age(f'app:{app.pk}', 45)
+        self.assertEqual(self.run_reminders(), [])
+        self.age(f'app:{app.pk}', 61)
+        self.assertEqual(len(self.run_reminders()), 1)
+        self.age(f'app:{app.pk}', 91)
+        self.assertEqual(len(self.run_reminders()), 1)
+
+    def test_paused_item_gets_no_reminders_until_resumed(self):
+        from notifications import reminders
+        from notifications.models import ReminderPauseLog
+        app = self.new_application('LISTING', status='CONDITIONS_APPLIED')
+        self.run_reminders()
+        self.age(f'app:{app.pk}', 8)
+        reminders.pause(self.row(f'app:{app.pk}'), 'Applicant phoned', by=self.admin)
+        self.assertEqual(self.run_reminders(), [])
+        reminders.resume(self.row(f'app:{app.pk}'), by=self.admin)
+        self.assertEqual(len(self.run_reminders()), 1)
+        self.assertEqual(list(ReminderPauseLog.objects.order_by('created_at').values_list('action', flat=True)), ['paused', 'resumed'])
+
+    def test_pause_ends_when_the_item_moves_on_or_on_its_resume_date(self):
+        from notifications import reminders
+        from notifications.models import ReminderPauseLog
+        app = self.new_application('LISTING', status='UNDER_REVIEW')
+        self.run_reminders()
+        reminders.pause(self.row(f'app:{app.pk}'), 'Waiting for the lab', by=self.admin)
+        app.status = 'CONDITIONS_APPLIED'
+        app.save()
+        self.run_reminders()
+        self.assertFalse(self.row(f'app:{app.pk}').paused)
+        self.assertTrue(ReminderPauseLog.objects.filter(action='ended').exists())
+
+        reminders.pause(self.row(f'app:{app.pk}'), 'Travelling', by=self.admin, resume_on=TODAY + datetime.timedelta(days=5))
+        self.run_reminders()
+        self.assertTrue(self.row(f'app:{app.pk}').paused)
+        from notifications.models import WaitingItem
+        WaitingItem.objects.filter(item=f'app:{app.pk}').update(resume_on=TODAY)
+        self.age(f'app:{app.pk}', 8)
+        self.assertEqual(len(self.run_reminders()), 1)
+        self.assertFalse(self.row(f'app:{app.pk}').paused)
+
+    def test_drafts_pause_by_themselves_after_90_days_once_reminded(self):
+        from notifications.models import WaitingItem
+        app = self.new_application('LISTING', status='DRAFT')
+        self.run_reminders()
+        self.age(f'app:{app.pk}', 120)
+        self.assertEqual(len(self.run_reminders()), 1)  # one catch-up reminder first
+        self.assertFalse(self.row(f'app:{app.pk}').paused)
+        WaitingItem.objects.filter(item=f'app:{app.pk}').update(last_reminder_at=timezone.now() - datetime.timedelta(days=31))
+        self.assertEqual(self.run_reminders(), [])
+        row = self.row(f'app:{app.pk}')
+        self.assertTrue(row.paused and row.auto_paused)
+
+        from notifications import reminders
+        reminders.resume(row, by=self.admin)  # an Admin wants it chased: not paused again at this step
+        self.age(f'app:{app.pk}', 151)
+        self.assertEqual(len(self.run_reminders()), 1)
+        self.assertFalse(self.row(f'app:{app.pk}').paused)
+
+    def test_waiting_work_page_and_pause_buttons_are_for_admins(self):
+        app = self.new_application('LISTING', status='UNDER_REVIEW', medicine_name='Dawa ya Kusubiri')
+        self.login(self.evaluator)
+        self.assertRedirects(self.client.get(reverse('notifications:waiting_work')), reverse('users:dashboard'), fetch_redirect_response=False)
+        self.login(self.admin)
+        response = self.client.get(reverse('notifications:waiting_work'))
+        self.assertContains(response, 'Dawa ya Kusubiri')
+        url = reverse('notifications:pause_reminders')
+        self.client.post(url, {'item': f'app:{app.pk}', 'reason': ''})
+        self.assertFalse(self.row(f'app:{app.pk}').paused)  # a reason is required
+        self.client.post(url, {'item': f'app:{app.pk}', 'reason': 'Waiting for the lab'})
+        self.assertTrue(self.row(f'app:{app.pk}').paused)
+        self.assertContains(self.client.get(reverse('notifications:waiting_work') + '?tab=paused'), 'Waiting for the lab')
+        self.assertContains(self.client.get(reverse('medicines:staff_preliminary_detail', args=[app.pk])), 'Resume reminders')
+        self.client.post(reverse('notifications:resume_reminders'), {'item': f'app:{app.pk}'})
+        self.assertFalse(self.row(f'app:{app.pk}').paused)
+        self.assertContains(self.client.get(reverse('notifications:waiting_work') + '?tab=history'), 'Resumed')

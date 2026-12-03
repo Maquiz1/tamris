@@ -40,6 +40,14 @@ class Waiting:
         return self.applicant is not None
 
     @property
+    def who(self):
+        if self.applicant is not None:
+            return f'Applicant: {self.applicant.greeting_name}'
+        if self.people:
+            return ', '.join(p.greeting_name for p in self.people)
+        return ' / '.join(self.roles)
+
+    @property
     def url(self):
         return getattr(settings, 'SITE_URL', 'http://localhost:8000').rstrip('/') + self.link
 
@@ -178,3 +186,16 @@ def all_waiting():
 
     for claim in LegacyClaim.objects.filter(status='PENDING').select_related('new_user'):
         yield claim_waiting(claim)
+
+
+def waiting_for(obj):
+    """The Waiting for one application or applicant account, or None if nothing waits."""
+    if isinstance(obj, MedicineApplication):
+        if obj.status == 'REJECTED' or not obj.applicant.is_active:
+            return None
+        return application_waiting(obj)
+    user = obj
+    if (not user.is_active or not user.is_email_verified or user.is_superuser
+            or user.registration_status == 'VERIFIED' or user.is_staff_member):
+        return None
+    return profile_waiting(user)

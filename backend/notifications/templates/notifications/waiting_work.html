@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% block title %}Waiting Work - TAMRIS{% endblock %}
+{% block content %}
+<div class="app-body">
+    <div class="ent-hero">
+        <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 align-items-lg-end">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-3"><span class="hero-chip"><i class="ri-timer-line"></i>Administration</span></div>
+                <h1>Waiting work</h1>
+                <div class="hero-sub mt-1">Everything waiting at a step, for the applicant or for staff. Reminders go out after 7, 14 and 30 days, then every 30 days until it moves on. Pause them here for an item that should not be chased.</div>
+            </div>
+            <div class="page-tools">
+                <a href="{% url 'notifications:settings' %}" class="btn btn-hero btn-hero-ghost"><i class="ri-settings-3-line me-1"></i>Notification settings</a>
+                <a href="{% url 'notifications:email_log' %}?kind=action_reminder" class="btn btn-hero btn-hero-ghost"><i class="ri-mail-line me-1"></i>Reminders sent</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            <nav class="status-tabs" aria-label="Show">
+                <a href="?tab=active" class="{% if tab == 'active' %}active{% endif %}">Waiting <span class="sb-badge">{{ counts.active }}</span></a>
+                <a href="?tab=paused" class="{% if tab == 'paused' %}active{% endif %}">Reminders paused <span class="sb-badge">{{ counts.paused }}</span></a>
+                <a href="?tab=history" class="{% if tab == 'history' %}active{% endif %}">History</a>
+            </nav>
+            <form method="get" class="d-flex flex-wrap gap-2">
+                <input type="hidden" name="tab" value="{{ tab }}">
+                {% if tab != 'history' %}
+                <select name="who" class="form-select" style="max-width:200px" aria-label="Waiting for" onchange="this.form.submit()">
+                    <option value="">Waiting for anyone</option>
+                    <option value="applicant" {% if who == 'applicant' %}selected{% endif %}>Waiting for the applicant</option>
+                    <option value="staff" {% if who == 'staff' %}selected{% endif %}>Waiting for staff</option>
+                </select>
+                <select name="over" class="form-select" style="max-width:170px" aria-label="Waiting at least" onchange="this.form.submit()">
+                    <option value="">Any time</option>
+                    <option value="7" {% if over == '7' %}selected{% endif %}>7 days or more</option>
+                    <option value="30" {% if over == '30' %}selected{% endif %}>30 days or more</option>
+                    <option value="90" {% if over == '90' %}selected{% endif %}>90 days or more</option>
+                </select>
+                {% endif %}
+                <input type="text" name="q" value="{{ query }}" class="form-control" style="max-width:240px" placeholder="Medicine, person or reason" aria-label="Search">
+                <button class="btn btn-primary" type="submit">Search</button>
+                {% if who or over or query %}<a href="?tab={{ tab }}" class="btn btn-outline-secondary">Clear</a>{% endif %}
+            </form>
+        </div>
+
+        <div class="table-responsive">
+        {% if tab == 'history' %}
+            <table class="ent-table">
+                <thead><tr><th>When</th><th>Item</th><th>What happened</th><th>Reason</th><th>By</th></tr></thead>
+                <tbody>
+                {% for e in page %}
+                <tr>
+                    <td class="text-nowrap">{{ e.created_at|date:"d M Y" }}<span class="sub d-block">{{ e.created_at|date:"H:i" }}</span></td>
+                    <td style="min-width:240px">{{ e.task|default:e.item }}</td>
+                    <td>
+                        {% if e.action == 'paused' %}<span class="pill tone-amber"><i class="ri-pause-circle-line"></i>Paused</span>
+                        {% elif e.action == 'auto_paused' %}<span class="pill tone-slate"><i class="ri-pause-circle-line"></i>Paused by TAMRIS</span>
+                        {% elif e.action == 'resumed' %}<span class="pill tone-green"><i class="ri-play-circle-line"></i>Resumed</span>
+                        {% else %}<span class="pill tone-slate"><i class="ri-checkbox-circle-line"></i>Pause ended</span>{% endif %}
+                    </td>
+                    <td style="min-width:200px">{{ e.reason }}</td>
+                    <td>{% if e.by %}{{ e.by.greeting_name }}{% else %}<span class="sub">TAMRIS</span>{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5"><div class="empty"><i class="ri-history-line"></i>No reminders have been paused or resumed yet.</div></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <table class="ent-table">
+                <thead><tr>
+                    <th>Waiting</th><th>For</th><th>Since</th>
+                    {% if tab == 'paused' %}<th>Paused</th>{% else %}<th>Reminders</th>{% endif %}
+                    <th class="text-end">Action</th>
+                </tr></thead>
+                <tbody>
+                {% for r in page %}
+                <tr>
+                    <td style="min-width:260px"><a href="{{ r.link }}" class="fw-semibold">{{ r.task }}</a></td>
+                    <td>
+                        {% if r.for_applicant %}<span class="pill tone-sky"><i class="ri-user-line"></i>Applicant</span>{% else %}<span class="pill tone-amber"><i class="ri-team-line"></i>Staff</span>{% endif %}
+                        <span class="sub d-block mt-1">{{ r.who }}</span>
+                    </td>
+                    <td class="text-nowrap">
+                        {% if r.started %}<span class="sub">Due from</span> {{ r.waiting_since|date:"d M Y" }}
+                        {% else %}<strong class="{% if r.days >= 30 %}text-danger{% elif r.days >= 7 %}text-warning{% endif %}">{{ r.days }} day{{ r.days|pluralize }}</strong>
+                        <span class="sub d-block">since {{ r.waiting_since|date:"d M Y" }}</span>{% endif %}
+                    </td>
+                    {% if tab == 'paused' %}
+                    <td style="min-width:220px">
+                        {{ r.pause_reason }}
+                        <span class="sub d-block mt-1">{% if r.auto_paused %}By TAMRIS{% else %}By {{ r.paused_by.greeting_name|default:"an Admin" }}{% endif %}, {{ r.paused_at|date:"d M Y" }}{% if r.resume_on %} · resumes {{ r.resume_on|date:"d M Y" }}{% endif %}</span>
+                    </td>
+                    <td class="text-end">
+                        <form method="post" action="{% url 'notifications:resume_reminders' %}">{% csrf_token %}
+                            <input type="hidden" name="item" value="{{ r.item }}">
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button class="btn btn-sm btn-outline-success"><i class="ri-play-circle-line me-1"></i>Resume</button>
+                        </form>
+                    </td>
+                    {% else %}
+                    <td class="text-nowrap">
+                        {% with n=r.reminders_sent|length %}{% if n %}{{ n }} sent{% if r.last_reminder_at %}<span class="sub d-block">last {{ r.last_reminder_at|date:"d M Y" }}</span>{% endif %}{% else %}<span class="sub">None yet</span>{% endif %}{% endwith %}
+                        {% if r.next_on %}<span class="sub d-block">{% if r.next_on <= today %}next: due now{% else %}next {{ r.next_on|date:"d M Y" }}{% endif %}</span>{% endif %}
+                    </td>
+                    <td class="text-end">
+                        <details class="d-inline-block text-start">
+                            <summary class="btn btn-sm btn-outline-secondary"><i class="ri-pause-circle-line me-1"></i>Pause reminders</summary>
+                            <form method="post" action="{% url 'notifications:pause_reminders' %}" class="mt-2 p-2 border rounded bg-white" style="min-width:260px">{% csrf_token %}
+                                <input type="hidden" name="item" value="{{ r.item }}">
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <label class="form-label small mb-1">Reason (required)</label>
+                                <textarea name="reason" class="form-control form-control-sm mb-2" rows="2" required placeholder="e.g. Applicant called, paying next month"></textarea>
+                                <label class="form-label small mb-1">Resume on (optional)</label>
+                                <input type="date" name="resume_on" class="form-control form-control-sm mb-2" min="{{ today|date:'Y-m-d' }}">
+                                <button class="btn btn-sm btn-warning w-100">Pause reminders</button>
+                            </form>
+                        </details>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr><td colspan="5"><div class="empty"><i class="ri-timer-line"></i>{% if tab == 'paused' %}No reminders are paused.{% else %}Nothing is waiting.{% endif %}</div></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+        </div>
+        {% include 'notifications/_log_pager.html' %}
+    </div>
+    <p class="hint mt-3">A pause applies to one item at its current step: it ends by itself when the item moves on, or on its resume date. Unfinished profiles and drafts are paused by TAMRIS after {{ auto_pause_after }} days without a response; resume them here if they should still be chased. To stop all reminders for one person, use the notification switches on their profile.</p>
+</div>
+{% endblock %}
