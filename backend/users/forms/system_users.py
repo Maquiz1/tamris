@@ -42,12 +42,13 @@ class StaffUserCreationForm(NameAndUsernameMixin, forms.ModelForm):
 class StaffUserUpdateForm(NameAndUsernameMixin, forms.ModelForm):
     class Meta:
         model = CustomUser
-        fields = ('name_prefix', 'first_name', 'last_name', 'email', 'username', 'phone_number', 'role', 'additional_roles', 'is_active')
+        # Deactivating is done with the Deactivate button on the staff page, so the reason
+        # is recorded and the person is told by email (users.account_status).
+        fields = ('name_prefix', 'first_name', 'last_name', 'email', 'username', 'phone_number', 'role', 'additional_roles')
         widgets = {
             'phone_number': forms.TextInput(attrs={'placeholder': '0XXX-XXX-XXX (e.g. 0789-653-278)'}),
             'role': forms.Select(attrs={'class': 'form-select'}),
             'additional_roles': forms.CheckboxSelectMultiple(),
-            'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'})
         }
 
     def clean_phone_number(self):

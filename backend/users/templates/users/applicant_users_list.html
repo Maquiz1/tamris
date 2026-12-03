@@ -92,6 +92,7 @@
                 <a href="{% url 'users:applicant_users_list' %}" class="{% if not status_filter %}active{% endif %}">All <span class="count num">{{ counters.total }}</span></a>
                 <a href="?status=confirmed" class="{% if status_filter == 'confirmed' %}active{% endif %}">Email confirmed <span class="count num">{{ counters.confirmed }}</span></a>
                 <a href="?status=submitted" class="{% if status_filter == 'submitted' %}active{% endif %}">Profile submitted <span class="count num">{{ counters.profile_submitted }}</span></a>
+                {% if counters.deactivated %}<a href="?status=deactivated" class="{% if status_filter == 'deactivated' %}active{% endif %}">Deactivated <span class="count num">{{ counters.deactivated }}</span></a>{% endif %}
                 <a href="?status=unverified" class="{% if status_filter == 'unverified' %}active{% endif %}">Email not verified <span class="count num">{{ counters.unverified }}</span></a>
             </nav>
             <form method="get" class="d-flex gap-2" style="min-width:min(100%,340px)">
@@ -141,7 +142,7 @@
                                 <span class="pill tone-amber"><i class="ri-mail-close-line"></i>Waiting for email code</span>
                                 <span class="sub d-block mt-1">Never confirmed</span>
                             {% elif not applicant.is_active %}
-                                <span class="pill tone-slate"><i class="ri-forbid-line"></i>Inactive</span>
+                                <span class="pill tone-red"><i class="ri-forbid-line"></i>Deactivated</span>
                             {% elif applicant.registration_status == 'VERIFIED' and applicant.is_onboarding_complete %}
                                 <span class="pill tone-green"><i class="ri-shield-check-line"></i>Verified, can apply</span>
                             {% elif applicant.registration_status == 'REJECTED' %}
@@ -174,7 +175,17 @@
                                 </form>
                                 {% endif %}
                             {% elif applicant.is_onboarding_complete %}
-                                <a href="{% url 'users:staff_registration_detail' applicant.pk %}" class="row-btn" title="View profile"><i class="ri-eye-line"></i><span class="d-none d-xl-inline">Details</span></a>
+                                <a href="{% url 'users:staff_registration_detail' applicant.pk %}" class="row-btn" title="View profile, deactivate or reactivate"><i class="ri-eye-line"></i><span class="d-none d-xl-inline">Details</span></a>
+                            {% elif user.is_admin and not applicant.is_active %}
+                                <form method="post" action="{% url 'users:reactivate_user' applicant.pk %}" onsubmit="return confirm('Reactivate {{ applicant.email|escapejs }}? They will get an email with the sign-in link.');">
+                                    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button class="row-btn success" title="Reactivate and send the sign-in link"><i class="ri-play-circle-line"></i><span class="d-none d-xl-inline">Reactivate</span></button>
+                                </form>
+                            {% elif user.is_admin %}
+                                <form method="post" action="{% url 'users:deactivate_user' applicant.pk %}" onsubmit="var r = prompt('Deactivate {{ applicant.email|escapejs }}?\n\nThey will not be able to sign in. Give the reason (it is included in the email to them):'); if (!r || !r.trim()) return false; this.reason.value = r; return true;">
+                                    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="reason" value="">
+                                    <button class="row-btn danger" title="Deactivate this account"><i class="ri-forbid-line"></i><span class="d-none d-xl-inline">Deactivate</span></button>
+                                </form>
                             {% else %}
                                 <span class="sub">Profile not submitted yet</span>
                             {% endif %}

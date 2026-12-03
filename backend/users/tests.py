@@ -428,3 +428,94 @@ class DeleteSignupsTests(TestCase):
         self.client.post(reverse('users:purge_signups'), {'days': 0})
         self.assertTrue(self.exists(self.bot_new) and self.exists(self.bot_old))
         self.assertNotContains(self.client.get(reverse('users:applicant_users_list')), 'Remove automated sign-ups')
+
+
+class DeactivateReactivateTests(TestCase):
+    """Admins deactivate and reactivate accounts; the person is told by email; every change is recorded."""
+
+    def setUp(self):
+        from django.core import mail
+        role = lambda n: Role.objects.get_or_create(name=n)[0]
+        self.admin = CustomUser.objects.create_user(email='admin@acct.test', password='Pass-12345', role=role('Admin'), is_email_verified=True)
+        self.evaluator = CustomUser.objects.create_user(email='eval@acct.test', password='Pass-12345', role=role('Evaluator'), is_email_verified=True)
+        self.person = CustomUser.objects.create_user(email='person@acct.test', password='Pass-12345', role=role('Individual Applicant'),
+                                                     is_email_verified=True, first_name='Asha', last_name='Juma')
+        mail.outbox = []
+
+    def test_deactivate_needs_a_reason_then_blocks_sign_in_and_emails_the_reason(self):
+        from django.core import mail
+        from users.models import AccountStatusChange
+        self.client.force_login(self.admin)
+        url = reverse('users:deactivate_user', args=[self.person.pk])
+        self.client.post(url, {'reason': ''})
+        self.person.refresh_from_db()
+        self.assertTrue(self.person.is_active)
+
+        self.client.post(url, {'reason': 'Duplicate account'})
+        self.person.refresh_from_db()
+        self.assertFalse(self.person.is_active)
+        record = AccountStatusChange.objects.get(user=self.person)
+        self.assertEqual((record.action, record.reason, record.by, record.email_sent), ('deactivated', 'Duplicate account', self.admin, True))
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, ['person@acct.test'])
+        self.assertIn('Duplicate account', message.body)
+        self.assertIn('Duplicate account', message.alternatives[0][0])   # HTML version too
+
+        self.client.logout()
+        page = self.client.post(reverse('users:frontend_login'), {'username': 'person@acct.test', 'password': 'Pass-12345'})
+        self.assertContains(page, 'has been deactivated')
+        page = self.client.post(reverse('users:frontend_login'), {'username': 'person@acct.test', 'password': 'wrong'})
+        self.assertNotContains(page, 'has been deactivated')              # only told with the right password
+
+    def test_reactivate_sends_the_sign_in_link(self):
+        from django.core import mail
+        from users import account_status
+        account_status.deactivate(self.person, self.admin, 'Left')
+        mail.outbox = []
+        self.client.force_login(self.admin)
+        self.client.post(reverse('users:reactivate_user', args=[self.person.pk]), {'note': 'Welcome back'})
+        self.person.refresh_from_db()
+        self.assertTrue(self.person.is_active)
+        body = mail.outbox[0].body
+        self.assertIn(reverse('users:frontend_login'), body)
+        self.assertIn(reverse('users:password_reset'), body)
+        self.assertIn('Welcome back', body)
+        self.assertEqual(list(self.person.status_changes.values_list('action', flat=True)), ['reactivated', 'deactivated'])
+
+    def test_only_admins_and_never_yourself_or_the_last_admin(self):
+        from users import account_status
+        self.client.force_login(self.evaluator)
+        self.client.post(reverse('users:deactivate_user', args=[self.person.pk]), {'reason': 'x'})
+        self.person.refresh_from_db()
+        self.assertTrue(self.person.is_active)
+        with self.assertRaises(account_status.StatusError):
+            account_status.deactivate(self.admin, self.admin, 'x')
+        other = CustomUser.objects.create_user(email='admin2@acct.test', password='x', is_email_verified=True)
+        other.additional_roles.add(Role.objects.get(name='Admin'))
+        account_status.deactivate(self.admin, other, 'Moved on')     # another Admin is left
+        with self.assertRaises(account_status.StatusError):
+            account_status.deactivate(other, self.evaluator, 'x')     # would leave no Admin
+
+    def test_account_box_on_staff_page_and_deactivated_filter(self):
+        from users import account_status
+        self.client.force_login(self.admin)
+        page = self.client.get(reverse('users:system_user_detail', args=[self.evaluator.pk]))
+        self.assertContains(page, 'Deactivate account')
+        account_status.deactivate(self.evaluator, self.admin, 'On leave')
+        page = self.client.get(reverse('users:system_user_detail', args=[self.evaluator.pk]))
+        self.assertContains(page, 'Reactivate account')
+        self.assertContains(page, 'On leave')
+        account_status.deactivate(self.person, self.admin, 'Duplicate')
+        page = self.client.get(reverse('users:applicant_users_list') + '?status=deactivated')
+        self.assertContains(page, 'person@acct.test')
+
+    def test_emails_have_a_named_sender_and_a_message_id_on_the_sending_domain(self):
+        from django.core import mail
+        from django.test import override_settings
+        from users import account_status
+        with override_settings(DEFAULT_FROM_EMAIL='info@tamris.org'):
+            account_status.deactivate(self.person, self.admin, 'Duplicate')
+        message = mail.outbox[0]
+        self.assertEqual(message.from_email, 'TAMRIS <info@tamris.org>')
+        self.assertTrue(message.extra_headers['Message-ID'].endswith('@tamris.org>'))

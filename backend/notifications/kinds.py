@@ -29,6 +29,8 @@ KINDS = [
     Kind('password_reset', 'Password reset link', 'everyone', 'Accounts and sign-in', essential=True),
     Kind('account_created', 'New staff account details', 'staff', 'Accounts and sign-in', essential=True),
     Kind('legacy_invitation', 'Invitation for paper-record holders', 'applicants', 'Accounts and sign-in', essential=True),
+    Kind('account_deactivated', 'Account deactivated by an Admin (with the reason)', 'everyone', 'Accounts and sign-in', essential=True),
+    Kind('account_reactivated', 'Account reactivated (with the sign-in link)', 'everyone', 'Accounts and sign-in', essential=True),
 
     # To applicants
     Kind('registration_status', 'Profile verified or returned', 'applicants', 'To applicants', sms=True),

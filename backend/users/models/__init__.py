@@ -1,4 +1,5 @@
 from .base import CustomUserManager, Role, CustomUser
+from .account import AccountStatusChange
 from .profiles import (
     Applicant,
     Individual,
@@ -18,5 +19,5 @@ __all__ = [
     'Applicant', 'Individual', 'Organization',
     'ApplicantIdentity', 'ApplicantAddress', 'ApplicantContact',
     'Education', 'OrganizationRepresentative', 'ApplicantDocument',
-    'StaffProfile', 'LegacyClaim'
+    'StaffProfile', 'LegacyClaim', 'AccountStatusChange',
 ]

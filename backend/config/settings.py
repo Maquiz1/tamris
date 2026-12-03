@@ -269,6 +269,10 @@ DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='noreply@tamris.go.tz')
 
 # Site URL for email links
 SITE_URL = env('SITE_URL', default='http://localhost:8000')
+# Shown in emails so people can reach the Council
+SUPPORT_PHONE = env('SUPPORT_PHONE', default='0655 507 665')
+EMAIL_FROM_NAME = env('EMAIL_FROM_NAME', default='TAMRIS')
+EMAIL_REPLY_TO = env('EMAIL_REPLY_TO', default='')
 
 # Trust X-Forwarded-Proto header from Nginx reverse proxy
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')

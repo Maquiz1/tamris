@@ -11,7 +11,7 @@ from .views import (
     system_user_update_view, system_user_detail_view, applicant_users_list_view,
     send_phone_otp_view, verify_phone_otp_view, resend_email_otp_view,
     resend_staff_activation_view, resend_applicant_otp_view, verify_applicant_email_view,
-    delete_signup_view, purge_signups_view,
+    delete_signup_view, purge_signups_view, deactivate_user_view, reactivate_user_view,
     account_settings_view,
 )
 
@@ -71,5 +71,7 @@ urlpatterns = [
     path('system-users/<int:pk>/', system_user_detail_view, name='system_user_detail'),
     path('system-users/<int:pk>/edit/', system_user_update_view, name='system_user_update'),
     path('system-users/<int:pk>/resend-activation/', resend_staff_activation_view, name='resend_staff_activation'),
+    path('accounts/<int:pk>/deactivate/', deactivate_user_view, name='deactivate_user'),
+    path('accounts/<int:pk>/reactivate/', reactivate_user_view, name='reactivate_user'),
     path('reupload-document/', reupload_document_view, name='reupload_document'),
 ]

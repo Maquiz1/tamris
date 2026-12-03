@@ -133,6 +133,7 @@ def applicant_users_list_view(request):
         'last_24h': applicants.filter(date_joined__gte=now - datetime.timedelta(hours=24)).count(),
         'last_7d': applicants.filter(date_joined__gte=now - datetime.timedelta(days=7)).count(),
         'unverified_last_7d': applicants.filter(is_email_verified=False, date_joined__gte=now - datetime.timedelta(days=7)).count(),
+        'deactivated': applicants.filter(is_active=False).count(),
     }
     unverified_count = counters['unverified']
     status_filter = request.GET.get('status', '')
@@ -142,6 +143,8 @@ def applicant_users_list_view(request):
         applicants = applicants.filter(is_email_verified=True)
     elif status_filter == 'submitted':
         applicants = applicants.filter(is_onboarding_complete=True)
+    elif status_filter == 'deactivated':
+        applicants = applicants.filter(is_active=False)
     
     # Optional filtering
     query = request.GET.get('q', '')
@@ -295,3 +298,45 @@ def resend_staff_activation_view(request, pk):
     
     messages.success(request, f"Successfully reset credentials and sent a new activation email to {staff_user.email}.")
     return redirect('users:system_users_list')
+
+
+def _back(request, fallback):
+    from django.utils.http import url_has_allowed_host_and_scheme
+    target = request.POST.get('next', '')
+    if target and url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return redirect(target)
+    return redirect(fallback)
+
+
+@login_required
+def deactivate_user_view(request, pk):
+    """An Admin deactivates an account (staff or applicant), with a reason the person is told by email."""
+    if request.method != 'POST' or not request.user.is_admin:
+        return redirect('users:dashboard')
+    from users import account_status
+    target = get_object_or_404(CustomUser, pk=pk)
+    try:
+        record = account_status.deactivate(target, request.user, request.POST.get('reason', ''))
+    except account_status.StatusError as exc:
+        messages.error(request, str(exc))
+    else:
+        tail = ' They have been told by email.' if record.email_sent else ' The email to them could not be sent; see the Email log.'
+        messages.success(request, f'{target.email} is deactivated and can no longer sign in.{tail}')
+    return _back(request, 'users:dashboard')
+
+
+@login_required
+def reactivate_user_view(request, pk):
+    """An Admin reactivates an account; the person gets an email with the sign-in link."""
+    if request.method != 'POST' or not request.user.is_admin:
+        return redirect('users:dashboard')
+    from users import account_status
+    target = get_object_or_404(CustomUser, pk=pk)
+    try:
+        record = account_status.reactivate(target, request.user, request.POST.get('note', ''))
+    except account_status.StatusError as exc:
+        messages.error(request, str(exc))
+    else:
+        tail = ' They have been sent the sign-in link.' if record.email_sent else ' The email to them could not be sent; see the Email log.'
+        messages.success(request, f'{target.email} is active again.{tail}')
+    return _back(request, 'users:dashboard')

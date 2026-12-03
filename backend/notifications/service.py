@@ -13,6 +13,8 @@ are logged as "Not sent" with the reason.
 import logging
 
 from django.conf import settings
+from email.utils import formataddr, make_msgid, parseaddr
+
 from django.core.mail import EmailMultiAlternatives
 
 from . import kinds, sms as sms_provider
@@ -68,6 +70,32 @@ def _user_by_email(email):
     return CustomUser.objects.filter(email__iexact=email).first()
 
 
+def sender():
+    """'TAMRIS <info@tamris.org>': a display name with the address, as mail providers expect."""
+    name, address = parseaddr(getattr(settings, 'DEFAULT_FROM_EMAIL', '') or 'noreply@tamris.go.tz')
+    return formataddr((name or getattr(settings, 'EMAIL_FROM_NAME', 'TAMRIS'), address))
+
+
+def _reply_to():
+    reply = getattr(settings, 'EMAIL_REPLY_TO', '')
+    return [reply] if reply else None
+
+
+def _headers(kind):
+    """Headers that help emails reach the inbox rather than spam:
+    a Message-ID on the sending domain (not the container's name), and for reminders and
+    summaries a List-Unsubscribe link to the page where people switch them off."""
+    domain = parseaddr(sender())[1].rpartition('@')[2] or None
+    headers = {KIND_HEADER: kind, 'Message-ID': make_msgid(domain=domain)}
+    k = kinds.get(kind)
+    if k and k.summary:
+        from django.urls import reverse
+        site = getattr(settings, 'SITE_URL', '').rstrip('/')
+        if site.startswith('http'):
+            headers['List-Unsubscribe'] = f"<{site}{reverse('users:account_settings')}>"
+    return headers
+
+
 def send_email(kind, subject, body, recipients, html=None, fail_silently=True, force=False):
     """One email per recipient (nobody sees the others' addresses). Returns how many were sent.
     force: ignore the switches (an admin's test)."""
@@ -78,8 +106,8 @@ def send_email(kind, subject, body, recipients, html=None, fail_silently=True, f
         if not allowed:
             EmailLog.objects.create(recipient=address, subject=subject[:255], kind=kind, status='skipped', error_message=reason, user=user)
             continue
-        message = EmailMultiAlternatives(subject=subject, body=body, to=[address], headers={KIND_HEADER: kind},
-                                         from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@tamris.go.tz'))
+        message = EmailMultiAlternatives(subject=subject, body=body, to=[address], headers=_headers(kind),
+                                         from_email=sender(), reply_to=_reply_to())
         if html:
             message.attach_alternative(html, 'text/html')
         try:

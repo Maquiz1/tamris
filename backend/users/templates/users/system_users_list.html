@@ -53,7 +53,7 @@
                         <td>
                             {% if not staff.is_email_verified %}<span class="pill tone-amber"><i class="ri-mail-line"></i>Not activated</span>
                             {% elif staff.is_active %}<span class="pill tone-green"><i class="ri-checkbox-blank-circle-fill" style="font-size:.45rem"></i>Active</span>
-                            {% else %}<span class="pill tone-slate"><i class="ri-forbid-line"></i>Inactive</span>{% endif %}
+                            {% else %}<span class="pill tone-red"><i class="ri-forbid-line"></i>Deactivated</span>{% endif %}
                         </td>
                         <td>
                             <div class="row-actions">

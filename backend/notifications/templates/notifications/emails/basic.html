@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ subject }}</title></head>
+<body style="margin:0;padding:0;background:#f4f6fb;font-family:Arial,Helvetica,sans-serif;color:#334155;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f6fb;padding:24px 12px;">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
+  <tr><td style="background:#0f2a3a;background:linear-gradient(135deg,#0f172a,#19625e);border-radius:16px 16px 0 0;padding:24px 28px;">
+    <div style="color:#5eead4;font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;">TAMRIS · Traditional and Alternative Health Practice Council</div>
+    <div style="color:#ffffff;font-size:21px;font-weight:bold;margin-top:6px;">{{ heading }}</div>
+  </td></tr>
+  <tr><td style="background:#ffffff;border-radius:0 0 16px 16px;padding:24px 28px;font-size:15px;line-height:1.55;">
+    <p style="margin:0 0 14px;">Hello {{ name }},</p>
+    {% for paragraph in paragraphs %}<p style="margin:0 0 14px;">{{ paragraph }}</p>{% endfor %}
+    {% if box %}<div style="margin:6px 0 16px;padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;"><div style="font-size:12px;color:#64748b;font-weight:bold;text-transform:uppercase;letter-spacing:.5px;">{{ box_title }}</div><div style="margin-top:4px;white-space:pre-line;">{{ box }}</div></div>{% endif %}
+    {% if button_url %}<p style="margin:18px 0;"><a href="{{ button_url }}" style="display:inline-block;background:#238781;color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px;padding:11px 20px;border-radius:10px;">{{ button_label }}</a></p>
+    <p style="margin:0 0 14px;font-size:13px;color:#64748b;">Or copy this address into your browser: {{ button_url }}</p>{% endif %}
+    {% for paragraph in after %}<p style="margin:0 0 14px;">{{ paragraph }}</p>{% endfor %}
+    <p style="margin:18px 0 0;">Thank you,<br>TAMRIS</p>
+  </td></tr>
+  <tr><td style="padding:16px 8px;font-size:12px;color:#94a3b8;text-align:center;">
+    TAMRIS · Traditional and Alternative Health Practice Council{% if support_phone %} · {{ support_phone }}{% endif %}<br>
+    You receive this email because you have a TAMRIS account ({{ email }}).
+  </td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>
