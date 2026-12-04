@@ -122,6 +122,7 @@ def staff_menu(user, c):
             admin and _item('Notifications', 'ri-notification-3-line', children=[
                 _child('Settings', _url('notifications:settings')),
                 _child('Waiting work', _url('notifications:waiting_work')),
+                _child('Send a message', _url('notifications:messages')),
                 _child('Email log', _url('notifications:email_log')),
                 _child('SMS log', _url('notifications:sms_log')),
             ]),

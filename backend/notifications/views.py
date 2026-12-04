@@ -1,5 +1,6 @@
 import datetime
 
+from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
@@ -239,3 +240,89 @@ def resume_reminders_view(request):
         reminders.resume(row, by=request.user)
         messages.success(request, f'Reminders resumed for: {row.task}. The next one goes out with the daily run.')
     return redirect(_safe_next(request, reverse('notifications:waiting_work') + '?tab=paused'))
+
+
+# ── Messages written by an Admin ─────────────────────────────────────────────
+
+class MessageForm(forms.Form):
+    audience = forms.ChoiceField(choices=[], widget=forms.RadioSelect)
+    roles = forms.MultipleChoiceField(required=False, choices=[], widget=forms.CheckboxSelectMultiple)
+    subject = forms.CharField(max_length=150, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Office closed on 9 December'}))
+    body = forms.CharField(widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 9,
+                                                         'placeholder': 'Write your message. Leave an empty line between paragraphs.'}))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        from users.models import CustomUser
+        from .models import Broadcast
+        self.fields['audience'].choices = Broadcast.AUDIENCES
+        self.fields['roles'].choices = [(r, r) for r in CustomUser.STAFF_ROLES]
+
+    def clean(self):
+        data = super().clean()
+        if data.get('audience') == 'roles' and not data.get('roles'):
+            self.add_error('roles', 'Tick at least one role.')
+        return data
+
+
+@login_required
+def messages_view(request):
+    denied = _admin_only(request)
+    if denied:
+        return denied
+    from .models import Broadcast
+    page = Paginator(Broadcast.objects.select_related('sent_by'), 20).get_page(request.GET.get('page'))
+    for b in page:
+        b.figures = b.counts()
+    return render(request, 'notifications/messages.html', {'page': page, 'querystring': ''})
+
+
+@login_required
+def message_new_view(request):
+    """Write, preview, then send. Nothing is sent until the Admin presses Send on the preview."""
+    denied = _admin_only(request)
+    if denied:
+        return denied
+    from . import broadcasts
+    form = MessageForm(request.POST or None, initial={'audience': 'staff'})
+    preview = None
+    if request.method == 'POST' and form.is_valid():
+        data = form.cleaned_data
+        people = broadcasts.audience_users(data['audience'], data['roles'])
+        if request.POST.get('action') == 'send':
+            if not people.exists():
+                messages.error(request, 'Nobody matches this choice, so nothing was sent.')
+            else:
+                broadcast = broadcasts.create(data['subject'], data['body'], data['audience'], data['roles'], request.user)
+                broadcasts.start(broadcast)
+                messages.success(request, f'Your message is being sent to {broadcast.recipients.count()} people. This page shows the progress.')
+                return redirect('notifications:message_detail', pk=broadcast.pk)
+        sample = people.first() or request.user
+        text, html = broadcasts.render(data['subject'], data['body'], sample)
+        count = people.count()
+        shown = list(people[:12])
+        import re
+        inner = re.search(r'<body[^>]*>(.*)</body>', html, re.S)  # the email's own body, shown inside the page
+        preview = {'count': count, 'people': shown, 'more': count - len(shown), 'html': inner.group(1) if inner else html, 'sample': sample}
+    return render(request, 'notifications/message_new.html', {'form': form, 'preview': preview})
+
+
+@login_required
+def message_detail_view(request, pk):
+    denied = _admin_only(request)
+    if denied:
+        return denied
+    from .models import Broadcast
+    broadcast = get_object_or_404(Broadcast.objects.select_related('sent_by'), pk=pk)
+    status = request.GET.get('status', '')
+    recipients = broadcast.recipients.select_related('user')
+    if status:
+        recipients = recipients.filter(status=status)
+    page = Paginator(recipients, 50).get_page(request.GET.get('page'))
+    params = request.GET.copy()
+    params.pop('page', None)
+    from . import broadcasts
+    return render(request, 'notifications/message_detail.html', {
+        'b': broadcast, 'figures': broadcast.counts(), 'page': page, 'status': status,
+        'querystring': params.urlencode(), 'paragraphs': broadcasts.paragraphs(broadcast.body),
+    })

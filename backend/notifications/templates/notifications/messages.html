@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Messages - TAMRIS{% endblock %}
+{% block content %}
+<div class="app-body">
+    <div class="ent-hero">
+        <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 align-items-lg-end">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-3"><span class="hero-chip"><i class="ri-send-plane-line"></i>Administration</span></div>
+                <h1>Messages from the Council</h1>
+                <div class="hero-sub mt-1">Write one message to all staff, chosen roles or applicants. Each person gets their own email; only active accounts with a confirmed email receive it.</div>
+            </div>
+            <div class="page-tools"><a href="{% url 'notifications:message_new' %}" class="btn btn-hero btn-hero-primary"><i class="ri-quill-pen-line me-1"></i>Write a message</a></div>
+        </div>
+    </div>
+    <div class="panel">
+        <div class="table-responsive">
+            <table class="ent-table log-table">
+                <thead><tr><th>When</th><th>Subject</th><th>To</th><th>Result</th><th class="text-end"></th></tr></thead>
+                <tbody>
+                {% for b in page %}
+                <tr>
+                    <td class="col-when" data-label="When">{{ b.created_at|date:"d M Y" }}<span class="sub d-block">{{ b.created_at|date:"H:i" }} · {{ b.sent_by.greeting_name|default:"an Admin" }}</span></td>
+                    <td class="col-text" data-label="Subject"><a href="{% url 'notifications:message_detail' b.pk %}" class="fw-semibold">{{ b.subject }}</a></td>
+                    <td class="col-to" data-label="To">{{ b.audience_label }}<span class="sub d-block">{{ b.figures.total }} {{ b.figures.total|pluralize:"person,people" }}</span></td>
+                    <td class="col-result" data-label="Result">
+                        {% if b.status == 'sending' %}<span class="pill tone-sky"><i class="ri-loader-4-line"></i>Sending {{ b.figures.sent }} of {{ b.figures.total }}</span>
+                        {% else %}<span class="pill tone-green"><i class="ri-check-line"></i>{{ b.figures.sent }} sent</span>{% endif %}
+                        {% if b.figures.failed %}<span class="pill tone-red mt-1">{{ b.figures.failed }} failed</span>{% endif %}
+                        {% if b.figures.skipped %}<span class="pill tone-amber mt-1">{{ b.figures.skipped }} not sent</span>{% endif %}
+                    </td>
+                    <td class="text-end" data-label=""><a href="{% url 'notifications:message_detail' b.pk %}" class="row-btn"><i class="ri-eye-line"></i><span class="d-none d-xl-inline">Open</span></a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5"><div class="empty"><i class="ri-send-plane-line"></i>No messages sent yet. <a href="{% url 'notifications:message_new' %}">Write the first one</a>.</div></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include 'notifications/_log_pager.html' %}
+    </div>
+</div>
+{% endblock %}

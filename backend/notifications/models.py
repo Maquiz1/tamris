@@ -150,3 +150,55 @@ class ReminderPauseLog(models.Model):
 
     def __str__(self):
         return f'{self.item}: {self.action}'
+
+
+class Broadcast(models.Model):
+    """A message an Admin writes and sends to a group (Administration -> Notifications -> Send a message)."""
+    AUDIENCES = [
+        ('staff', 'All staff'),
+        ('roles', 'Staff with chosen roles'),
+        ('applicants', 'All applicants'),
+        ('verified_applicants', 'Applicants verified by the Council'),
+        ('everyone', 'Everyone (staff and applicants)'),
+    ]
+    STATUS_CHOICES = [('sending', 'Sending'), ('sent', 'Sent')]
+    subject = models.CharField(max_length=200)
+    body = models.TextField()
+    audience = models.CharField(max_length=30, choices=AUDIENCES)
+    roles = models.JSONField(default=list, blank=True)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='sending')
+    sent_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return self.subject
+
+    @property
+    def audience_label(self):
+        label = dict(self.AUDIENCES).get(self.audience, self.audience)
+        return f"{label}: {', '.join(self.roles)}" if self.audience == 'roles' and self.roles else label
+
+    def counts(self):
+        from django.db.models import Count
+        found = dict(self.recipients.values_list('status').annotate(n=Count('id')))
+        return {'total': sum(found.values()), 'sent': found.get('sent', 0), 'failed': found.get('failed', 0),
+                'skipped': found.get('skipped', 0), 'pending': found.get('pending', 0)}
+
+
+class BroadcastRecipient(models.Model):
+    """One person a Broadcast goes to, and what happened. Pending ones are picked up again if sending stopped."""
+    STATUS_CHOICES = [('pending', 'Waiting'), ('sending', 'Sending'), ('sent', 'Sent'), ('failed', 'Failed'), ('skipped', 'Not sent')]
+    broadcast = models.ForeignKey(Broadcast, on_delete=models.CASCADE, related_name='recipients')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='+')
+    email = models.EmailField()
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending')
+    error_message = models.TextField(blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['email']
+        unique_together = [('broadcast', 'email')]

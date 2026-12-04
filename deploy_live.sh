@@ -79,6 +79,8 @@ echo "Renewal reminders run once a day. If not set up yet, add this line with 'c
 echo "  0 4 * * * cd $(pwd) && docker compose exec -T web python manage.py send_renewal_reminders >> $BACKUP_DIR/reminders.log 2>&1"
 echo "Reminders for anything waiting at the same step (7, 14, 30 days, then monthly; applicants and staff). If not set up yet, also add:"
 echo "  30 4 * * * cd $(pwd) && docker compose exec -T web python manage.py send_action_reminders >> $BACKUP_DIR/action_reminders.log 2>&1"
+echo "Messages written by an Admin finish sending even if the app restarts part-way. If not set up yet, also add:"
+echo "  */10 * * * * cd $(pwd) && docker compose exec -T web python manage.py send_queued_messages >> $BACKUP_DIR/messages.log 2>&1"
 echo "Monthly summaries go out on the 1st of each month. If not set up yet, also add:"
 echo "  0 4 1 * * cd $(pwd) && docker compose exec -T web python manage.py send_monthly_summaries >> $BACKUP_DIR/monthly.log 2>&1"
 echo

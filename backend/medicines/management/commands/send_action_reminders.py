@@ -14,12 +14,12 @@ log = logging.getLogger('tamris.notifications')
 
 def admin_emails():
     from users.models import CustomUser
-    superusers = CustomUser.objects.filter(is_superuser=True, is_active=True).values_list('email', flat=True)
+    superusers = CustomUser.objects.filter(is_superuser=True, is_active=True, is_email_verified=True).values_list('email', flat=True)
     return list(dict.fromkeys(staff_emails(['Admin']) + list(superusers)))
 
 
 def staff_recipients(waiting, mark):
-    emails = [p.email for p in waiting.people if p.email]
+    emails = [p.email for p in waiting.people if p.email and p.is_email_verified]
     if not emails and waiting.roles:
         emails = staff_emails(waiting.roles) or admin_emails()  # nobody holds the role: tell the Admins
     if mark >= reminders.ESCALATE_AT:

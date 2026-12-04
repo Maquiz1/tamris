@@ -55,6 +55,9 @@ KINDS = [
     Kind('claim_requested', 'Request to link paper records', 'staff', 'To Council staff'),
     Kind('staff_reminder', 'Reminder: work waiting for staff (7, 14, 30 days, then monthly; Admins copied from 30)', 'staff', 'To Council staff', summary=True),
 
+    # Written by an Admin (Notifications -> Send a message)
+    Kind('announcement', 'Message from the Council (written by an Admin)', 'everyone', 'Messages from the Council'),
+
     # Summaries
     Kind('monthly_summary', 'Monthly summary (1st of each month)', 'everyone', 'Summaries', summary=True),
 

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}{{ b.subject }} - TAMRIS{% endblock %}
+{% block content %}
+<div class="app-body">
+    <div class="ent-hero">
+        <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 align-items-lg-end">
+            <div>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <a href="{% url 'notifications:messages' %}" class="hero-chip text-decoration-none"><i class="ri-arrow-left-line"></i>Messages</a>
+                    {% if b.status == 'sending' %}<span class="hero-chip"><i class="ri-loader-4-line"></i>Sending</span>{% else %}<span class="hero-chip"><i class="ri-check-line"></i>Finished {{ b.finished_at|date:"d M Y, H:i" }}</span>{% endif %}
+                </div>
+                <h1>{{ b.subject }}</h1>
+                <div class="hero-sub mt-1">To {{ b.audience_label }} · written by {{ b.sent_by.greeting_name|default:"an Admin" }} on {{ b.created_at|date:"d M Y, H:i" }}</div>
+            </div>
+            {% if b.status == 'sending' %}<div class="page-tools"><a href="" class="btn btn-hero btn-hero-ghost"><i class="ri-refresh-line me-1"></i>Refresh</a></div>{% endif %}
+        </div>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-lg-3"><a class="kpi" href="?"><div class="kpi-value num">{{ figures.total }}</div><div class="kpi-label">People</div></a></div>
+        <div class="col-6 col-lg-3"><a class="kpi" href="?status=sent"><div class="kpi-value num">{{ figures.sent }}</div><div class="kpi-label">Sent</div></a></div>
+        <div class="col-6 col-lg-3"><a class="kpi" href="?status=failed"><div class="kpi-value num">{{ figures.failed }}</div><div class="kpi-label">Failed</div><div class="kpi-hint">The reason is on each row</div></a></div>
+        <div class="col-6 col-lg-3"><a class="kpi" href="?status=pending"><div class="kpi-value num">{{ figures.pending|add:figures.skipped }}</div><div class="kpi-label">Waiting or not sent</div></a></div>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-5">
+            <div class="panel"><div class="panel-head"><h2 class="mb-0">Message</h2></div>
+                <div class="p-3 p-md-4">{% for p in paragraphs %}<p style="white-space:pre-line">{{ p }}</p>{% endfor %}</div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="panel">
+                <div class="panel-head"><h2 class="mb-0">People</h2></div>
+                <div class="table-responsive">
+                    <table class="ent-table log-table">
+                        <thead><tr><th>To</th><th>Result</th></tr></thead>
+                        <tbody>
+                        {% for r in page %}
+                        <tr>
+                            <td class="col-to" data-label="To">{% if r.user %}<strong>{{ r.user.greeting_name }}</strong><span class="sub d-block addr">{{ r.email }}</span>{% else %}<span class="addr">{{ r.email }}</span>{% endif %}</td>
+                            <td class="col-result" data-label="Result">
+                                {% if r.status == 'sent' %}<span class="pill tone-green"><i class="ri-check-line"></i>Sent</span>
+                                {% elif r.status == 'failed' %}<span class="pill tone-red"><i class="ri-close-line"></i>Failed</span>
+                                {% elif r.status == 'skipped' %}<span class="pill tone-amber">Not sent</span>
+                                {% else %}<span class="pill tone-sky">Waiting</span>{% endif %}
+                                {% if r.error_message %}<span class="sub d-block mt-1">{{ r.error_message|truncatechars:160 }}</span>{% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="2"><div class="empty">Nobody here.</div></td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% include 'notifications/_log_pager.html' %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -188,3 +188,62 @@ class PagesTests(Base):
         self.assertTrue(EmailLog.objects.filter(recipient='admin@n.test', status='skipped', kind='monthly_summary').exists())
         call_command('send_monthly_summaries', '--email', 'admin@n.test', stdout=StringIO())  # a test still goes out
         self.assertEqual(mail.outbox[-1].to, ['admin@n.test'])
+
+
+@override_settings(**LOGGING_BACKEND)
+class BroadcastTests(TestCase):
+    """Admins write one message to a group; only active, confirmed accounts get it; each person their own email."""
+
+    def setUp(self):
+        from users.models import CustomUser, Role
+        role = lambda n: Role.objects.get_or_create(name=n)[0]
+        make = lambda email, r, **kw: CustomUser.objects.create_user(email=email, password='x', role=role(r), **{'is_email_verified': True, **kw})
+        self.admin = make('admin@msg.test', 'Admin')
+        self.evaluator = make('eval@msg.test', 'Evaluator')
+        self.finance = make('fin@msg.test', 'Accountant')
+        self.unconfirmed = make('new@msg.test', 'Registrar', is_email_verified=False)
+        self.inactive = make('gone@msg.test', 'Evaluator', is_active=False)
+        self.applicant = make('app@msg.test', 'Individual Applicant', registration_status='VERIFIED', is_onboarding_complete=True)
+        self.client.force_login(self.admin)
+
+    def post(self, action, **data):
+        payload = {'audience': 'staff', 'subject': 'Office closed on Friday', 'body': 'Dear colleagues,\n\nThe office is closed.', 'action': action}
+        payload.update(data)
+        return self.client.post(reverse('notifications:message_new'), payload)
+
+    def test_preview_sends_nothing_then_send_reaches_only_active_confirmed_staff(self):
+        from django.core import mail
+        from notifications.models import Broadcast, EmailLog
+        page = self.post('preview')
+        self.assertContains(page, '3 people')                               # admin, evaluator, finance
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertFalse(Broadcast.objects.exists())
+
+        self.post('send')
+        broadcast = Broadcast.objects.get()
+        self.assertEqual(sorted(m.to[0] for m in mail.outbox), ['admin@msg.test', 'eval@msg.test', 'fin@msg.test'])
+        self.assertTrue(all(len(m.to) == 1 for m in mail.outbox))           # nobody sees the others
+        self.assertIn('The office is closed.', mail.outbox[0].body)
+        self.assertEqual(broadcast.status, 'sent')
+        self.assertEqual(broadcast.counts()['sent'], 3)
+        self.assertEqual(EmailLog.objects.filter(kind='announcement', status='sent').count(), 3)
+
+    def test_roles_and_applicants(self):
+        from notifications import broadcasts
+        self.assertEqual(list(broadcasts.audience_users('roles', ['Accountant']).values_list('email', flat=True)), ['fin@msg.test'])
+        self.assertEqual(list(broadcasts.audience_users('applicants').values_list('email', flat=True)), ['app@msg.test'])
+        self.assertEqual(broadcasts.audience_users('everyone').count(), 4)
+        page = self.post('preview', audience='roles')
+        self.assertContains(page, 'Tick at least one role')
+
+    def test_only_admins(self):
+        from users.models import CustomUser
+        self.client.force_login(self.evaluator)
+        self.assertEqual(self.post('send').status_code, 302)
+        from notifications.models import Broadcast
+        self.assertFalse(Broadcast.objects.exists())
+
+    def test_staff_emails_skip_unconfirmed_accounts(self):
+        from users.emails import staff_emails
+        self.assertEqual(staff_emails(['Registrar']), [])
+        self.assertEqual(staff_emails(['Evaluator']), ['eval@msg.test'])

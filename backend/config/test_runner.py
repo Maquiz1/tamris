@@ -11,3 +11,4 @@ class TamrisTestRunner(DiscoverRunner):
     def setup_test_environment(self, **kwargs):
         super().setup_test_environment(**kwargs)
         settings.REQUIRE_COMPLETE_DETAILS = False
+        settings.BROADCAST_IN_BACKGROUND = False  # Admin messages are sent in the test itself

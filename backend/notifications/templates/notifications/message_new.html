@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Write a message - TAMRIS{% endblock %}
+{% block content %}
+<div class="app-body">
+    <div class="ent-hero">
+        <div class="d-flex flex-wrap gap-2 mb-3"><span class="hero-chip"><i class="ri-quill-pen-line"></i>Messages from the Council</span></div>
+        <h1>Write a message</h1>
+        <div class="hero-sub mt-1">Choose who receives it, write it, then press Preview. Nothing is sent until you press Send on the preview.</div>
+    </div>
+    <form method="post" class="row g-3" data-busy>
+        {% csrf_token %}
+        <div class="col-lg-{% if preview %}5{% else %}8{% endif %}">
+            <div class="panel">
+                <div class="panel-head"><h2 class="mb-0">1. Who receives it</h2></div>
+                <div class="p-3 p-md-4">
+                    {% for radio in form.audience %}
+                    <label class="d-flex gap-2 align-items-center mb-2">{{ radio.tag }} {{ radio.choice_label }}</label>
+                    {% if radio.data.value == 'roles' %}
+                    <div class="ms-4 mb-2" id="message-roles"><div class="d-flex flex-wrap gap-3">
+                        {% for box in form.roles %}<label class="d-flex gap-1 align-items-center small">{{ box.tag }} {{ box.choice_label }}</label>{% endfor %}
+                    </div></div>
+                    {% endif %}
+                    {% endfor %}
+                    {% for e in form.roles.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    <p class="hint mb-0 mt-2">Only active accounts with a confirmed email are included.</p>
+                </div>
+            </div>
+            <div class="panel mt-3">
+                <div class="panel-head"><h2 class="mb-0">2. The message</h2></div>
+                <div class="p-3 p-md-4">
+                    <label class="form-label" for="{{ form.subject.id_for_label }}">Subject</label>
+                    {{ form.subject }}
+                    {% for e in form.subject.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    <label class="form-label mt-3" for="{{ form.body.id_for_label }}">Message</label>
+                    {{ form.body }}
+                    {% for e in form.body.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    <p class="hint mt-2 mb-0">Each email starts with "Hello" and the person's name, and ends with the Council's name and phone number, so you do not need to add them. Write plainly; avoid ALL CAPITALS and many exclamation marks, which spam filters dislike.</p>
+                    <div class="d-flex gap-2 mt-3">
+                        <button name="action" value="preview" class="btn btn-outline-primary"><i class="ri-eye-line me-1"></i>Preview</button>
+                        <a href="{% url 'notifications:messages' %}" class="btn btn-link">Cancel</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% if preview %}
+        <div class="col-lg-7">
+            <div class="panel">
+                <div class="panel-head">
+                    <h2 class="mb-0">3. Preview and send</h2>
+                    <span class="pill tone-brand"><i class="ri-group-line"></i>{{ preview.count }} {{ preview.count|pluralize:"person,people" }}</span>
+                </div>
+                <div class="p-3">
+                    {% if preview.count %}
+                    <p class="small mb-2">Goes to {% for p in preview.people %}{{ p.greeting_name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if preview.more %} and {{ preview.more }} more{% endif %}.</p>
+                    {% else %}
+                    <div class="alert alert-warning small mb-2">Nobody matches this choice.</div>
+                    {% endif %}
+                    <p class="hint mb-2">As {{ preview.sample.greeting_name }} will see it:</p>
+                    <div class="email-preview" style="border:1px solid var(--line);border-radius:12px;background:#f4f6fb;max-height:560px;overflow:auto">{{ preview.html|safe }}</div>
+                    {% if preview.count %}
+                    <button name="action" value="send" class="btn btn-primary fw-bold w-100 mt-3" onclick="return confirm('Send this message to {{ preview.count }} {{ preview.count|pluralize:"person,people" }} now?');"><i class="ri-send-plane-line me-1"></i>Send to {{ preview.count }} {{ preview.count|pluralize:"person,people" }}</button>
+                    <p class="hint mt-2 mb-0">If you change anything on the left, press Preview again before sending.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </form>
+</div>
+<script>
+(function () {
+    var roles = document.getElementById('message-roles');
+    function sync() {
+        var picked = document.querySelector('input[name="audience"]:checked');
+        if (roles) roles.style.display = picked && picked.value === 'roles' ? '' : 'none';
+    }
+    document.querySelectorAll('input[name="audience"]').forEach(function (r) { r.addEventListener('change', sync); });
+    sync();
+})();
+</script>
+{% endblock %}

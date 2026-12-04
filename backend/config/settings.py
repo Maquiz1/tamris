@@ -274,6 +274,8 @@ SITE_URL = env('SITE_URL', default='http://localhost:8000')
 # gender) before they continue: users.details. Switched off only for the general tests.
 REQUIRE_COMPLETE_DETAILS = True
 TEST_RUNNER = 'config.test_runner.TamrisTestRunner'
+# Admin messages (Notifications -> Send a message) are sent in the background
+BROADCAST_IN_BACKGROUND = True
 
 # Shown in emails so people can reach the Council
 SUPPORT_PHONE = env('SUPPORT_PHONE', default='0655 507 665')

@@ -4,10 +4,12 @@ from .models import CustomUser
 
 
 def staff_emails(roles):
-    """Emails of active users holding any of the roles, as main or additional role."""
+    """Emails of active users holding any of the roles, as main or additional role, who have
+    confirmed their email (signed in once with their code). Unconfirmed addresses may be wrong,
+    and bounced emails make the Council's other emails more likely to be marked as spam."""
     users = CustomUser.objects.filter(
         Q(role__name__in=roles) | Q(additional_roles__name__in=roles),
-        is_active=True,
+        is_active=True, is_email_verified=True,
     ).distinct()
     return list(users.values_list('email', flat=True))
 
